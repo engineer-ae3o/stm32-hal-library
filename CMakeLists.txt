@@ -9,22 +9,26 @@ set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 
+# Enable ccache caching of build artifacts
 find_program(CCACHE ccache)
 if (CCACHE)
     set(CMAKE_C_COMPILER_LAUNCHER ${CCACHE})
     set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE})
 endif()
 
+# Disable CMake scanning for modules
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 # Create project
-set(CMAKE_PROJECT_NAME f4-hal-library)
+set(CMAKE_PROJECT_NAME f4-hal)
 
 project(${CMAKE_PROJECT_NAME})
 enable_language(C CXX ASM)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
-set(EXE_NAME f411-hal)
-set(LIB_ELF_NAME "${EXE_NAME}") # CMake appends .a automatically
+set(EXE_NAME f4-hal)
+set(LIB_ELF_NAME "${EXE_NAME}")
 set(EXE_ASM_NAME "${EXE_NAME}.s")
 set(EXE_ELF_NAME "${EXE_NAME}.elf")
 set(EXE_BIN_NAME "${EXE_NAME}.bin")
@@ -33,7 +37,7 @@ set(EXE_MAP_NAME "${EXE_NAME}.map")
 
 # Build flags for the different build modes
 set(CMAKE_C_FLAGS_DEBUG "-O0 -g3 -ggdb -DDEBUG")
-set(CMAKE_C_FLAGS_RELEASE "-Os -flto -DNDEBUG")
+set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG")
 
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
@@ -44,7 +48,9 @@ set(CMAKE_C_FLAGS "-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 \
                    -Wall -Wstrict-aliasing=2 -Wduplicated-branches -Wduplicated-cond -Werror \
                    -Wlogical-op -Wextra -Wshadow -Wno-conversion -Wwrite-strings -Wformat=2 \
                    -fstrict-overflow -fstrict-aliasing -Wdouble-promotion -fstack-usage \
-                   -Wnull-dereference -Wcast-align -Wunused-variable -Wunused-parameter")
+                   -Wnull-dereference -Wcast-align -Wunused-variable -Wunused-parameter \
+                   -ffile-prefix-map=$ENV{HOME}=~ -ffile-prefix-map=${CMAKE_SOURCE_DIR}=. \
+                   -ffunction-sections -fdata-sections")
 
 set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -fno-exceptions -fno-rtti")
 
@@ -52,7 +58,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -fno-exceptions -fno-rtti")
 # Set linker flags
 set(LINKER_SCRIPT "${CMAKE_SOURCE_DIR}/stm32f411_linker.ld")
 set(CMAKE_EXE_LINKER_FLAGS "-T${LINKER_SCRIPT} -Wl,-Map=${EXE_MAP_NAME} -Wl,--cref \
-                            -Wl,--gc-sections --specs=nano.specs")
+                            -Wl,--gc-sections -Wl,--no-warn-rwx-segments --specs=nano.specs")
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -64,9 +70,14 @@ message("Build type: ${CMAKE_BUILD_TYPE}")
 # Enable tests to be built. Overridable via -DBUILD_TESTS=ON/OFF.
 option(BUILD_TESTS "Build the Unity test suite" ON)
 
-set(DEFINES STM32F411xE __ARM_ARCH_7M__=1 __ARM_ARCH_7EM__=1 RTT_USE_ASM=1)
+set(DEFINES STM32F411xE RTT_USE_ASM=1)
 
 if (BUILD_TESTS)
+# Enable LTO if in release build
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+endif()
+
 # Process all components
 add_subdirectory(components/test/)
 add_subdirectory(components/utils/)
@@ -80,13 +91,6 @@ add_subdirectory(components/third-party/o1heap/)
 add_executable(${EXE_ELF_NAME} test_main.cpp stm32f411_startup.s)
 target_link_libraries(${EXE_ELF_NAME} PUBLIC tests unity drivers utils rtt o1heap printf)
 target_compile_definitions(${EXE_ELF_NAME} PUBLIC ${DEFINES})
-target_link_options(${EXE_ELF_NAME} PUBLIC -Wl,--no-warn-rwx-segments -Wl,--gc-sections)
-
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
-target_compile_options(${EXE_ELF_NAME} PUBLIC -fdata-sections -ffunction-sections -flto)
-else()
-target_compile_options(${EXE_ELF_NAME} PUBLIC -fdata-sections -ffunction-sections)
-endif()
 
 # The tests are C++
 set_target_properties(${EXE_ELF_NAME} PROPERTIES
@@ -194,3 +198,4 @@ add_custom_target(format
 else()
 message(WARNING "clang-format not found. Formatting will not be availabe for this target.")
 endif()
+
