@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-ELF="build/tests-release/f411-hal.elf"
+ELF="build/tests-release/f4-hal.elf"
 GDB_PORT=3333
 RTT_PORT=9090
 
@@ -10,7 +10,7 @@ open_terminal() {
     if [ -n "${TERMINAL:-}" ] && command -v "$TERMINAL" >/dev/null 2>&1; then
         "$TERMINAL" -e bash -c "$cmd" 2>/dev/null && return
     fi
-    for term in x-terminal-emulator gnome-terminal konsole xfce4-terminal kgx xterm alacritty; do
+    for term in x-terminal-emulator gnome-terminal konsole xfce4-terminal kgx xterm alacritty kitty; do
         if command -v "$term" >/dev/null 2>&1; then
             case "$term" in
                 gnome-terminal|xfce4-terminal) "$term" -- bash -c "$cmd" ;;
@@ -56,4 +56,5 @@ fi
     open_terminal "$RTT_CMD" || echo "Could not auto-open RTT terminal; run: nc localhost $RTT_PORT" >&2
 ) &
 
-arm-none-eabi-gdb "$ELF" -x .gdbinit
+GDB=$(command -v gdb || command -v gdb-multiarch || command -v arm-none-eabi-gdb)
+"$GDB" "$ELF" -x .gdbinit

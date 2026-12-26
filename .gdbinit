@@ -1,3 +1,5 @@
+set pagination off
+
 python
 import sys, os
 sys.path.insert(0, os.path.expanduser("~/.gdb-scripts/PyCortexMDebug"))

@@ -24,11 +24,11 @@ Every function returns a `hal_err_t`. `HAL_OK` means success. Anything else says
 
 ## How the project is packaged
 
-The core library is a **static library** (`libf411-hal.a`). It is not a program. You link it into your own application, which supplies its own `main()`. The archive bundles the drivers, utils, startup code and the third-party code, so you only link one file. The linker script is `stm32f411_linker.ld`.
+The core library is a **static library** (`libf4-hal.a`). It is not a program. You link it into your own application, which supplies its own `main()`. The archive bundles the drivers, utils, startup code and the third-party code, so you only link one file. The linker script is `stm32f411_linker.ld`.
 
 Because a library has no `main()`, the `debug` and `release` presets only produce the `.a` file. They do **not** produce an ELF.
 
-The `tests-debug` and `tests-release` presets are different. They build the test firmware from `test_main.cpp` into an ELF (`f411-hal.elf`), along with a `.bin`, a `.map` file and a disassembly. That is the file you flash to the board.
+The `tests-debug` and `tests-release` presets are different. They build the test firmware from `test_main.cpp` into an ELF (`f4-hal.elf`), along with a `.bin`, a `.map` file and a disassembly. That is the file you flash to the board.
 
 ## What it supports
 
@@ -335,7 +335,7 @@ After logging, it clears the fault flags, then **halts at a breakpoint in debug 
 To find the line that crashed, take the logged `PC` and run:
 
 ```
-arm-none-eabi-addr2line -e build/tests-debug/f411-hal.elf 0x<PC>
+arm-none-eabi-addr2line -e build/tests-debug/f4-hal.elf 0x<PC>
 ```
 
 `decode_fault()` is weak, so an application can replace it with its own recovery logic.
@@ -488,8 +488,8 @@ Needs:
 
 | Preset | What it builds |
 |---|---|
-| `debug` | `libf411-hal.a`, no optimization, with debug info |
-| `release` | `libf411-hal.a`, optimized for size (`-Os`) with LTO |
+| `debug` | `libf4-hal.a`, no optimization, with debug info |
+| `release` | `libf4-hal.a`, optimized for size (`-Os`) with LTO |
 | `tests-debug` | The test firmware ELF, debug |
 | `tests-release` | The test firmware ELF, release |
 

@@ -3,7 +3,6 @@
         "*.hpp": "cpp",
         "*.h": "cpp"
     },
-    "C_Cpp.intelliSenseEngine": "disabled",
     "cortex-debug.variableUseNaturalFormat": true,
     "editor.formatOnSave": true,
     "clangd.path": "clangd",

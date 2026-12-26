@@ -317,9 +317,8 @@ hal_err_t dma_configure_stream(DMA_Stream_TypeDef*        stream,
 
 void dma_set_channel(DMA_Stream_TypeDef* stream, uint32_t channel) {
     if (stream) {
-        stream->CR =
-            (stream->CR & ~DMA_SxCR_CHSEL) |
-            ((uint32_t)(channel << DMA_SxCR_CHSEL_Pos) & DMA_SxCR_CHSEL);
+        stream->CR = (stream->CR & ~DMA_SxCR_CHSEL) |
+                     ((channel << DMA_SxCR_CHSEL_Pos) & DMA_SxCR_CHSEL);
     }
 }
 
