@@ -1,147 +1,31 @@
 name: CI
+enable-email-notifications: true
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
-  format-check:
-    name: Check Formatting
-    runs-on: ubuntu-latest
+  ci:
+    name: Format, Analysis, Build
+    runs-on: codeberg-small
+
+    container:
+      image: elishaakemu/f4-hal-library:v1
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Install clang-format
-        run: |
-          wget https://apt.llvm.org/llvm.sh
-          chmod +x llvm.sh
-          sudo ./llvm.sh 22
-          sudo apt-get install -y clang-format-22
-
+      - name: Build all presets
+        if: always()
+        run: bash scripts/build.sh
+        
       - name: Check formatting
+        if: always()
         run: |
           FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
-          if [ -z "$FILES" ]; then
-            echo "No matching files, nothing to check."
-            exit 0
-          fi
-          echo "$FILES" | xargs clang-format-22 --style=file --dry-run --Werror
+          [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror
 
-  build-tests-debug:
-    name: Build (tests in debug build)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Latest CMake & Ninja
-        uses: lukka/get-cmake@latest
-
-      - name: Install Toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-
-      - name: Configure
-        run: cmake --preset tests-debug
-
-      - name: Build
-        run: cmake --build --preset tests-debug
-
-  build-tests-release:
-    name: Build (tests in release build)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Latest CMake & Ninja
-        uses: lukka/get-cmake@latest
-
-      - name: Install Toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-
-      - name: Configure
-        run: cmake --preset tests-release
-
-      - name: Build
-        run: cmake --build --preset tests-release
-
-  build-debug:
-    name: Build (debug)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Latest CMake & Ninja
-        uses: lukka/get-cmake@latest
-
-      - name: Install Toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-
-      - name: Configure
-        run: cmake --preset debug
-
-      - name: Build
-        run: cmake --build --preset debug
-
-  build-release:
-    name: Build (release)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Latest CMake & Ninja
-        uses: lukka/get-cmake@latest
-
-      - name: Install Toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-
-      - name: Configure
-        run: cmake --preset release
-
-      - name: Build
-        run: cmake --build --preset release
-
-  static-analysis:
-    name: Static Analysis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Latest CMake & Ninja
-        uses: lukka/get-cmake@latest
-
-      - name: Install Toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-
-      - name: Install Latest Cppcheck
-        run: |
-          git clone --depth 1 --branch 2.21.1 https://github.com/cppcheck-opensource/cppcheck.git /tmp/cppcheck
-          cmake -S /tmp/cppcheck -B /tmp/cppcheck/build \
-            -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DUSE_MATCHCOMPILER=ON
-          cmake --build /tmp/cppcheck/build
-          sudo cmake --install /tmp/cppcheck/build
-          cppcheck --version
-
-      - name: Configure Presets
-        run: cmake --preset tests-debug
-
-      - name: Run Cppcheck Target
-        run: cmake --build --preset tests-debug --target cppcheck
+      - name: Cppcheck
+        if: always()
+        run: bash scripts/cppcheck.sh
