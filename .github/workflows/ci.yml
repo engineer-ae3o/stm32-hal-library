@@ -27,9 +27,7 @@ jobs:
 
       - name: Check formatting
         if: ${{ !cancelled() }}
-        run: |
-          FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
-          [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror
+        run: bash scripts/format-check.sh
 
       - name: Cppcheck
         if: ${{ !cancelled() }}
