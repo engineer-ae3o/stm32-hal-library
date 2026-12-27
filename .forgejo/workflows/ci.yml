@@ -19,7 +19,7 @@ jobs:
       - name: Build all presets
         if: always()
         run: bash scripts/build.sh
-        
+
       - name: Check formatting
         if: always()
         run: |
