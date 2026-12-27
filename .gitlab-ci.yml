@@ -1,0 +1,20 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
+
+ci:
+  image: elishaakemu/f4-hal-library:v1
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - |
+      status=0
+      bash scripts/build.sh || status=1
+      FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
+      [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror || status=1
+      bash scripts/cppcheck.sh || status=1
+      exit $status
