@@ -1,0 +1,36 @@
+name: CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Format, Analysis, Build
+    runs-on: ubuntu-latest
+
+    container:
+      image: elishaakemu/f4-hal-library:v1
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Trust workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Build all presets
+        if: ${{ !cancelled() }}
+        run: bash scripts/build.sh
+
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: |
+          FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
+          [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror
+
+      - name: Cppcheck
+        if: ${{ !cancelled() }}
+        run: bash scripts/cppcheck.sh
