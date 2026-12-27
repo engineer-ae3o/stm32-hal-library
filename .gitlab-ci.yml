@@ -14,7 +14,6 @@ ci:
     - |
       status=0
       bash scripts/build.sh || status=1
-      FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
-      [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror || status=1
+      bash scripts/format-check.sh || status=1
       bash scripts/cppcheck.sh || status=1
       exit $status
