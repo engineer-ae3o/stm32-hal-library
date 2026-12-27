@@ -9,22 +9,22 @@ jobs:
     runs-on: codeberg-small
 
     container:
-      image: elishaakemu/f4-hal-library-ci:v1
+      image: elishaakemu/f4-hal-library:v1
 
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      - name: Build all presets
+        if: always()
+        run: bash scripts/build.sh
+        
       - name: Check formatting
         if: always()
         run: |
           FILES=$(git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
           [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror
-
-      - name: Build all presets
-        if: always()
-        run: bash scripts/build.sh
 
       - name: Cppcheck
         if: always()
