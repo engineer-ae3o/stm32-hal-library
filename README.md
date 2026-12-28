@@ -1,8 +1,8 @@
 # STM32F411 HAL
 
-A hardware abstraction library/framework for embedded development on the STM32F411, written from scratch in C (tests are in C++). It uses the chip's registers directly, using the CMSIS headers.
+A hardware abstraction library/framework for embedded development on the STM32F411, written from scratch in C (tests are in C++), using the chip's registers directly and the CMSIS headers.
 
-I wrote it for the STM32F411 Black Pill, so I have a set of drivers I plan to use in future projects.
+They were written for and tested on the STM32F411 black pill, but since most members of the F4 members are peripheral compatible, they should work for a good number of other F4 STM32s who have those peripherals.
 
 ## Example
 
@@ -57,22 +57,35 @@ One call sets the system clock. You can run from the external crystal (HSE) or t
 | From HSE | `HSE_PLL_100MHz`, `HSE_PLL_96MHz`, `HSE_PLL_84MHz`, `HSE_PLL_64MHz`, `HSE_PLL_48MHz`, `HSE_PLL_MATCH_HSI`, `HSE_PLL_DIRECT` |
 | From HSI | `HSI_PLL_100MHz`, `HSI_PLL_96MHz`, `HSI_PLL_84MHz`, `HSI_PLL_64MHz`, `HSI_PLL_48MHz`, `HSI_PLL_MATCH_HSE`, `HSI_PLL_DIRECT` |
 
-The 96 MHz and 48 MHz presets give exactly 48 MHz for USB. There are also audio PLL presets for I2S (`AUDIO_PLL_76_8MHz`, `AUDIO_PLL_135_5MHz`, `AUDIO_PLL_151MHz`, `AUDIO_PLL_172MHz`). Pick the one that matches your sample rate family (48 kHz or 44.1 kHz) and whether you need the MCLK output.
+#### What each means:
+1. **HSE_PLL_100MHz**, **HSE_PLL_96MHz**, **HSE_PLL_84MHz**, **HSE_PLL_64MHz** and **HSE_PLL_48MHz**: The HSE feeds the main PLL, and the main PLL is configured to provide a SYSCLK of 100MHz, 96MHz, 84MHz, 64MHz or 48MHz respectively.
+2. **HSI_PLL_100MHz**, **HSI_PLL_96MHz**, **HSI_PLL_84MHz**, **HSI_PLL_64MHz** and **HSI_PLL_48MHz**: The HSI feeds the main PLL, and the main PLL is configured to provide a SYSCLK of 100MHz, 96MHz, 84MHz, 64MHz or 48MHz respectively.
+3. **HSE_PLL_MATCH_HSI**: The HSE feeds the main PLL, and the main PLL is configured to provide a SYSCLK value matching the value of the HSI.
+4. **HSI_PLL_MATCH_HSE**: The HSI feeds the main PLL, and the main PLL is configured to provide a SYSCLK value matching the value of the HSE.
+5. **HSE_PLL_DIRECT**: The HSE feeds the SYSCLK directly (the HSE has a value of 25MHz on the F411) and the main PLL stays off.
+6. **HSI_PLL_DIRECT**: The HSI feeds the SYSCLK directly (the HSI has a value of 16MHz on the F411) and the main PLL stays off.
+
+When the HSI is in use, the HSE is powered off, and vice versa.
+Whenever the HSE is active, the Clock Security System (the CSS) is activated and made to monitor it. Faults are handled by the NMI handler which enables the HSI and sets the clock to whatever value the system had before the fault.
+
+The 96 MHz and 48 MHz presets give exactly 48 MHz for USB. There are also audio PLL presets for I2S (`AUDIO_PLL_76_8MHz`, `AUDIO_PLL_135_5MHz`, `AUDIO_PLL_151MHz`, `AUDIO_PLL_172MHz`). Pick the one that matches your sample rate family (48 kHz or 44.1 kHz) and whether you need the MCLK output. The audio PLL is disabled at startup.
 
 ```c
 #include "utils/clock.h"
 #include "utils/tick.h"
 
 // Already done at boot by system_init() (HSE_PLL_100MHz). Only call these to change it.
-system_core_clock_config(HSE_PLL_48MHz);    // switch to 48 MHz for USB
+system_core_clock_config(HSE_PLL_48MHz);    // switch to 48 MHz for USB (if necessary)
 audio_pll_clock_config(AUDIO_PLL_76_8MHz);  // only if you use I2S
 
-uint32_t sysclk = get_system_core_clock();  // Hz
-uint32_t apb1   = get_apb1_core_clock();
-uint32_t apb2   = get_apb2_core_clock();
-
-delay_ms(100);
+// Get the HCLK, APB1 and APB2 clock values in Hz
+uint32_t hclk = get_system_core_clock();
+uint32_t apb1 = get_apb1_core_clock();
+uint32_t apb2 = get_apb2_core_clock();
 ```
+
+Note that the HCLK (AHB), SYSCLK and APB2 clock always have the same values.
+The APB1 is at most equal to the HCLK, an at minimum, equal to HCLK / 2. This is because the APB2 has a lower maximum clock frequency than other buses on the F411.
 
 **What a preset does.** Each one sets everything that has to change together, so you can't end up with a half-valid setup:
 
@@ -514,28 +527,12 @@ Third-party code lives in `components/third-party/` and is part of the repositor
 
 ## Code checks
 
-```
-cmake --build --preset tests-debug --target format     # format the code
-cmake --build --preset tests-debug --target cppcheck   # static analysis
+```bash
+bash scripts/format.sh     # format the code
+bash scripts/cppcheck.sh   # static analysis
 ```
 
 CI runs on every push. It builds all four presets, checks formatting with clang-format and runs cppcheck. It does not run the hardware tests, because they need a board.
-
-## Folder layout
-
-```
-components/
-  drivers/        Peripheral drivers (headers + src/)
-  utils/          Clocks, tick, logging, heap, DMA memcpy, error codes
-  test/           Hardware tests and the PWM demo
-  third-party/    CMSIS, Unity, RTT, o1heap, printf
-profile_results/  Heap and logging benchmarks
-scripts/gdb.sh    Build, flash, GDB and RTT console in one command
-.gdbinit          GDB setup used by gdb.sh
-.vscode/          Cortex-Debug config, build tasks and the STM32F411 SVD file
-test_main.cpp     Entry point for the test firmware
-stm32f411_startup.s, stm32f411_linker.ld
-```
 
 ## License
 
