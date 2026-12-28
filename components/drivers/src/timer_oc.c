@@ -12,8 +12,7 @@
 
 
 // Helper
-[[__gnu__::__always_inline__]] static inline uint32_t
-get_max_compare_level(TIM_TypeDef* handle) {
+[[__gnu__::__always_inline__]] static inline uint32_t get_max_compare_level(TIM_TypeDef* handle) {
     if (handle->CR1 & TIM_CR1_CMS) {
         // Center aligned PWM
         return handle->ARR;
@@ -24,9 +23,7 @@ get_max_compare_level(TIM_TypeDef* handle) {
         // it like this because using uint64_t would be much slower for a case that will almost
         // never occur in any real usage. The maximum duty cycle is ARR + 1, hence the off
         // by one at the boundary of 32 bits. The off by one error is a non factor regardless.
-        if (gnu_unlikely(
-                handle->ARR ==
-                (is_timer_32_bits(handle) ? UINT32_MAX : UINT16_MAX))) {
+        if (gnu_unlikely(handle->ARR == (is_timer_32_bits(handle) ? UINT32_MAX : UINT16_MAX))) {
             return handle->ARR;
         } else {
             return handle->ARR + 1;
@@ -36,8 +33,7 @@ get_max_compare_level(TIM_TypeDef* handle) {
 
 
 // Public API
-hal_err_t output_compare_init(TIM_TypeDef*                   handle,
-                              const output_compare_config_t* config) {
+hal_err_t output_compare_init(TIM_TypeDef* handle, const output_compare_config_t* config) {
     if (handle == NULL || config == NULL || config->num_channels == 0 ||
         config->num_channels > timer_get_num_channels(handle)) {
         return HAL_ERR_INVALID_ARG;
@@ -50,8 +46,7 @@ hal_err_t output_compare_init(TIM_TypeDef*                   handle,
     // The lite timers (TIM9-TIM11) only support edge aligned upcounting
     // TIM1 has 4 main channels. TIM2-TIM5 all have 4 main channels,
     // TIM9 has 2 and the extra lite timers (TIM10-TIM11) have 1 each
-    if (timer_lite &&
-        (config->count_mode != OUTPUT_COMPARE_EDGE_LEFT_ALIGNED)) {
+    if (timer_lite && (config->count_mode != OUTPUT_COMPARE_EDGE_LEFT_ALIGNED)) {
         return HAL_ERR_INVALID_ARG;
     }
 
@@ -76,69 +71,45 @@ hal_err_t output_compare_init(TIM_TypeDef*                   handle,
         // Configure the channel in the CCMRx register
         switch (config->channels[i].channel) {
             case TIMER_CHANNEL_1:
-                ccmr1 |=
-                    (0b00U << TIM_CCMR1_CC1S_Pos) |
-                    (uint32_t)(config->buffer_compare_reload ? TIM_CCMR1_OC1PE
-                                                             : 0) |
-                    (uint32_t)(config->mode << TIM_CCMR1_OC1M_Pos);
-                ccer |= config->channels[i].output_polarity
-                            ? (TIM_CCER_CC1E | TIM_CCER_CC1P)
-                            : (TIM_CCER_CC1E);
+                ccmr1 |= (0b00U << TIM_CCMR1_CC1S_Pos) |
+                         (uint32_t)(config->buffer_compare_reload ? TIM_CCMR1_OC1PE : 0) |
+                         (uint32_t)(config->mode << TIM_CCMR1_OC1M_Pos);
+                ccer |= config->channels[i].output_polarity ? (TIM_CCER_CC1E | TIM_CCER_CC1P) : (TIM_CCER_CC1E);
                 dier |= enable_cc_irq ? TIM_DIER_CC1IE : 0;
-                cr2 |= (timer_advanced && config->channels[i].output_idle_state)
-                           ? TIM_CR2_OIS1
-                           : 0;
+                cr2 |= (timer_advanced && config->channels[i].output_idle_state) ? TIM_CR2_OIS1 : 0;
                 break;
             case TIMER_CHANNEL_2:
                 if (timer_extra_lite) {
                     return HAL_ERR_INVALID_ARG;
                 }
-                ccmr1 |=
-                    (0b00U << TIM_CCMR1_CC2S_Pos) |
-                    (uint32_t)(config->buffer_compare_reload ? TIM_CCMR1_OC2PE
-                                                             : 0) |
-                    (uint32_t)(config->mode << TIM_CCMR1_OC2M_Pos);
-                ccer |= config->channels[i].output_polarity
-                            ? (TIM_CCER_CC2E | TIM_CCER_CC2P)
-                            : (TIM_CCER_CC2E);
+                ccmr1 |= (0b00U << TIM_CCMR1_CC2S_Pos) |
+                         (uint32_t)(config->buffer_compare_reload ? TIM_CCMR1_OC2PE : 0) |
+                         (uint32_t)(config->mode << TIM_CCMR1_OC2M_Pos);
+                ccer |= config->channels[i].output_polarity ? (TIM_CCER_CC2E | TIM_CCER_CC2P) : (TIM_CCER_CC2E);
                 dier |= enable_cc_irq ? TIM_DIER_CC2IE : 0;
-                cr2 |= (timer_advanced && config->channels[i].output_idle_state)
-                           ? TIM_CR2_OIS2
-                           : 0;
+                cr2 |= (timer_advanced && config->channels[i].output_idle_state) ? TIM_CR2_OIS2 : 0;
                 break;
             case TIMER_CHANNEL_3:
                 if (timer_lite) {
                     return HAL_ERR_INVALID_ARG;
                 }
-                ccmr2 |=
-                    (0b00U << TIM_CCMR2_CC3S_Pos) |
-                    (uint32_t)(config->buffer_compare_reload ? TIM_CCMR2_OC3PE
-                                                             : 0) |
-                    (uint32_t)(config->mode << TIM_CCMR2_OC3M_Pos);
-                ccer |= config->channels[i].output_polarity
-                            ? (TIM_CCER_CC3E | TIM_CCER_CC3P)
-                            : (TIM_CCER_CC3E);
+                ccmr2 |= (0b00U << TIM_CCMR2_CC3S_Pos) |
+                         (uint32_t)(config->buffer_compare_reload ? TIM_CCMR2_OC3PE : 0) |
+                         (uint32_t)(config->mode << TIM_CCMR2_OC3M_Pos);
+                ccer |= config->channels[i].output_polarity ? (TIM_CCER_CC3E | TIM_CCER_CC3P) : (TIM_CCER_CC3E);
                 dier |= enable_cc_irq ? TIM_DIER_CC3IE : 0;
-                cr2 |= (timer_advanced && config->channels[i].output_idle_state)
-                           ? TIM_CR2_OIS3
-                           : 0;
+                cr2 |= (timer_advanced && config->channels[i].output_idle_state) ? TIM_CR2_OIS3 : 0;
                 break;
             case TIMER_CHANNEL_4:
                 if (timer_lite) {
                     return HAL_ERR_INVALID_ARG;
                 }
-                ccmr2 |=
-                    (0b00U << TIM_CCMR2_CC4S_Pos) |
-                    (uint32_t)(config->buffer_compare_reload ? TIM_CCMR2_OC4PE
-                                                             : 0) |
-                    (uint32_t)(config->mode << TIM_CCMR2_OC4M_Pos);
-                ccer |= config->channels[i].output_polarity
-                            ? (TIM_CCER_CC4E | TIM_CCER_CC4P)
-                            : (TIM_CCER_CC4E);
+                ccmr2 |= (0b00U << TIM_CCMR2_CC4S_Pos) |
+                         (uint32_t)(config->buffer_compare_reload ? TIM_CCMR2_OC4PE : 0) |
+                         (uint32_t)(config->mode << TIM_CCMR2_OC4M_Pos);
+                ccer |= config->channels[i].output_polarity ? (TIM_CCER_CC4E | TIM_CCER_CC4P) : (TIM_CCER_CC4E);
                 dier |= enable_cc_irq ? TIM_DIER_CC4IE : 0;
-                cr2 |= (timer_advanced && config->channels[i].output_idle_state)
-                           ? TIM_CR2_OIS4
-                           : 0;
+                cr2 |= (timer_advanced && config->channels[i].output_idle_state) ? TIM_CR2_OIS4 : 0;
                 break;
             default:
                 return HAL_ERR_INVALID_ARG;
@@ -153,8 +124,7 @@ hal_err_t output_compare_init(TIM_TypeDef*                   handle,
     }
 
     if (enable_cc_irq) {
-        TRY(timer_register_callback(
-            handle, config->callback, TIMER_IRQ_CAPTURE_COMPARE));
+        TRY(timer_register_callback(handle, config->callback, TIMER_IRQ_CAPTURE_COMPARE));
     }
 
     // Final writeback
@@ -170,8 +140,7 @@ hal_err_t output_compare_init(TIM_TypeDef*                   handle,
     if (timer_advanced) {
         handle->CR2 |= cr2;
         // Configure the run and idle off-state selection of the channels
-        handle->BDTR |= (config->ossi ? TIM_BDTR_OSSI : 0) |
-                        (config->ossr ? TIM_BDTR_OSSR : 0);
+        handle->BDTR |= (config->ossi ? TIM_BDTR_OSSI : 0) | (config->ossr ? TIM_BDTR_OSSR : 0);
     }
 
     // Generate an update event so the timer's internal registers start afresh, and clear the update status flag
@@ -188,9 +157,7 @@ hal_err_t output_compare_deinit(TIM_TypeDef* handle) {
     return timer_deinit(handle);
 }
 
-hal_err_t output_compare_start(TIM_TypeDef* handle,
-                               uint32_t     frequency_hz,
-                               uint32_t*    max_compare_level) {
+hal_err_t output_compare_start(TIM_TypeDef* handle, uint32_t frequency_hz, uint32_t* max_compare_level) {
     if (handle == NULL || frequency_hz == 0 || max_compare_level == NULL) {
         return HAL_ERR_INVALID_ARG;
     }
@@ -201,11 +168,10 @@ hal_err_t output_compare_start(TIM_TypeDef* handle,
     }
 
     // Get the denominator as it has different meanings depending on whether its center or edge aligned Output Compare
-    const uint32_t ticks_per_period =
-        round_div_u32(timer_freq_hz, frequency_hz);
+    const uint32_t ticks_per_period = round_div_u32(timer_freq_hz, frequency_hz);
 
     // Get the maximum width of the auto-reload register since it varies per timer
-    const uint32_t max_arr = is_timer_32_bits(handle) ? UINT32_MAX : UINT16_MAX;
+    const uint32_t max_arr        = is_timer_32_bits(handle) ? UINT32_MAX : UINT16_MAX;
     const uint64_t max_arr_plus_1 = (uint64_t)max_arr + 1;
 
     // Compute suitable auto-reload and prescaler values
@@ -253,11 +219,8 @@ hal_err_t output_compare_start(TIM_TypeDef* handle,
     return HAL_OK;
 }
 
-hal_err_t output_compare_set_compare(TIM_TypeDef*    handle,
-                                     timer_channel_t channel,
-                                     uint32_t        compare_level) {
-    if (handle == NULL || channel >= timer_get_num_channels(handle) ||
-        compare_level > get_max_compare_level(handle)) {
+hal_err_t output_compare_set_compare(TIM_TypeDef* handle, timer_channel_t channel, uint32_t compare_level) {
+    if (handle == NULL || channel >= timer_get_num_channels(handle) || compare_level > get_max_compare_level(handle)) {
         return HAL_ERR_INVALID_ARG;
     }
 
@@ -309,8 +272,7 @@ hal_err_t output_compare_unfreeze_timer(TIM_TypeDef* handle) {
     return HAL_OK;
 }
 
-hal_err_t output_compare_pause_channel(TIM_TypeDef*    handle,
-                                       timer_channel_t channel) {
+hal_err_t output_compare_pause_channel(TIM_TypeDef* handle, timer_channel_t channel) {
     if (handle == NULL || channel >= timer_get_num_channels(handle)) {
         return HAL_ERR_INVALID_ARG;
     }
@@ -318,8 +280,7 @@ hal_err_t output_compare_pause_channel(TIM_TypeDef*    handle,
     return HAL_OK;
 }
 
-hal_err_t output_compare_resume_channel(TIM_TypeDef*    handle,
-                                        timer_channel_t channel) {
+hal_err_t output_compare_resume_channel(TIM_TypeDef* handle, timer_channel_t channel) {
     if (handle == NULL || channel >= timer_get_num_channels(handle)) {
         return HAL_ERR_INVALID_ARG;
     }

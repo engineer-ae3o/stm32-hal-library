@@ -36,8 +36,7 @@
 /*
  * Arm Compiler 6.6 LTM (armclang)
  */
-#elif defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050) &&              \
-    (__ARMCC_VERSION < 6100100)
+#elif defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050) && (__ARMCC_VERSION < 6100100)
 #include "cmsis_armclang_ltm.h"
 
 /*
@@ -105,29 +104,25 @@ struct __attribute__((packed)) T_UINT32 {
 __PACKED_STRUCT T_UINT16_WRITE {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT16_WRITE(addr, val) (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT16_READ
 __PACKED_STRUCT T_UINT16_READ {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_READ(addr)                                          \
-    (((const struct T_UINT16_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT16_READ(addr) (((const struct T_UINT16_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __UNALIGNED_UINT32_WRITE
 __PACKED_STRUCT T_UINT32_WRITE {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT32_WRITE(addr, val) (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT32_READ
 __PACKED_STRUCT T_UINT32_READ {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_READ(addr)                                          \
-    (((const struct T_UINT32_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT32_READ(addr) (((const struct T_UINT32_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __ALIGNED
 #define __ALIGNED(x) __attribute__((aligned(x)))
@@ -191,29 +186,25 @@ struct __packed__ T_UINT32 {
 __PACKED_STRUCT T_UINT16_WRITE {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT16_WRITE(addr, val) (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT16_READ
 __PACKED_STRUCT T_UINT16_READ {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_READ(addr)                                          \
-    (((const struct T_UINT16_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT16_READ(addr) (((const struct T_UINT16_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __UNALIGNED_UINT32_WRITE
 __PACKED_STRUCT T_UINT32_WRITE {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT32_WRITE(addr, val) (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT32_READ
 __PACKED_STRUCT T_UINT32_READ {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_READ(addr)                                          \
-    (((const struct T_UINT32_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT32_READ(addr) (((const struct T_UINT32_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __ALIGNED
 #define __ALIGNED(x) __align(x)
@@ -276,29 +267,25 @@ __PACKED_STRUCT T_UINT32_READ {
 __PACKED_STRUCT T_UINT16_WRITE {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT16_WRITE(addr, val) (void)((((struct T_UINT16_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT16_READ
 __PACKED_STRUCT T_UINT16_READ {
     uint16_t v;
 };
-#define __UNALIGNED_UINT16_READ(addr)                                          \
-    (((const struct T_UINT16_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT16_READ(addr) (((const struct T_UINT16_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __UNALIGNED_UINT32_WRITE
 __PACKED_STRUCT T_UINT32_WRITE {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_WRITE(addr, val)                                    \
-    (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
+#define __UNALIGNED_UINT32_WRITE(addr, val) (void)((((struct T_UINT32_WRITE*)(void*)(addr))->v) = (val))
 #endif
 #ifndef __UNALIGNED_UINT32_READ
 __PACKED_STRUCT T_UINT32_READ {
     uint32_t v;
 };
-#define __UNALIGNED_UINT32_READ(addr)                                          \
-    (((const struct T_UINT32_READ*)(const void*)(addr))->v)
+#define __UNALIGNED_UINT32_READ(addr) (((const struct T_UINT32_READ*)(const void*)(addr))->v)
 #endif
 #ifndef __ALIGNED
 #warning No compiler specific solution for __ALIGNED. __ALIGNED is ignored.

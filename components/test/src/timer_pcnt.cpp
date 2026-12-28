@@ -46,8 +46,7 @@ namespace test::timer_pcnt {
         }
 
         // Mode 1 on the given channel's pin
-        inline pcnt_config_t pcnt_1(pcnt_channel_t channel = PCNT_CHANNEL_1,
-                                    pcnt_edge_t    edge    = PCNT_RISING_EDGE) {
+        inline pcnt_config_t pcnt_1(pcnt_channel_t channel = PCNT_CHANNEL_1, pcnt_edge_t edge = PCNT_RISING_EDGE) {
             pcnt_config_t cfg{};
             cfg.mode                    = PCNT_MODE_1;
             cfg.edge                    = edge;
@@ -55,14 +54,12 @@ namespace test::timer_pcnt {
             cfg.clk_div                 = TIM_CLK_DIV_1;
             cfg.settings.mode_1.channel = channel;
             cfg.filter_ns               = 0;
-            cfg.pulse_gpio =
-                (channel == PCNT_CHANNEL_1) ? lb::INPUT_A : lb::INPUT_B;
+            cfg.pulse_gpio              = (channel == PCNT_CHANNEL_1) ? lb::INPUT_A : lb::INPUT_B;
             return cfg;
         }
 
         // Mode 2 on the external trigger pin
-        inline pcnt_config_t pcnt_2(pcnt_prescaler_t prescaler = PCNT_ETR_DIV_1,
-                                    pcnt_edge_t      edge = PCNT_RISING_EDGE) {
+        inline pcnt_config_t pcnt_2(pcnt_prescaler_t prescaler = PCNT_ETR_DIV_1, pcnt_edge_t edge = PCNT_RISING_EDGE) {
             pcnt_config_t cfg{};
             cfg.mode                      = PCNT_MODE_2;
             cfg.edge                      = edge;
@@ -108,8 +105,7 @@ namespace test::timer_pcnt {
         }
 
         // Counts per full quadrature cycle. Encoder mode has 4x resolution, compare to the 2x of the other modes
-        constexpr int32_t
-        counts_per_cycle(encoder_mode_t mode = ENCODER_MODE_3) {
+        constexpr int32_t counts_per_cycle(encoder_mode_t mode = ENCODER_MODE_3) {
             return (mode == ENCODER_MODE_3) ? 4 : 2;
         }
 
@@ -134,8 +130,7 @@ namespace test::timer_pcnt {
 
             auto bad_filter      = good;
             bad_filter.filter_ns = 1'000'000'000U;
-            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              pcnt_init(MEAS, &bad_filter));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, pcnt_init(MEAS, &bad_filter));
         }
 
         void pcnt_init_fails_on_a_locked_advanced_timer() {
@@ -171,10 +166,7 @@ namespace test::timer_pcnt {
                 lb::reset();
                 start_counting(pcnt_1(channel));
 
-                lb::pulses((channel == PCNT_CHANNEL_1) ? lb::OUTPUT_A
-                                                       : lb::OUTPUT_B,
-                           100,
-                           4);
+                lb::pulses((channel == PCNT_CHANNEL_1) ? lb::OUTPUT_A : lb::OUTPUT_B, 100, 4);
                 delay_us(20);
                 TEST_ASSERT_EQUAL_UINT32(100U, get_pcnt_count());
             }
@@ -187,8 +179,7 @@ namespace test::timer_pcnt {
 
                 gpio_set_level(lb::OUTPUT_A.port, lb::OUTPUT_A.pin, true);
                 delay_us(20);
-                TEST_ASSERT_EQUAL_UINT32((edge == PCNT_RISING_EDGE) ? 1U : 0U,
-                                         get_pcnt_count());
+                TEST_ASSERT_EQUAL_UINT32((edge == PCNT_RISING_EDGE) ? 1U : 0U, get_pcnt_count());
                 gpio_set_level(lb::OUTPUT_A.port, lb::OUTPUT_A.pin, false);
                 delay_us(20);
                 TEST_ASSERT_EQUAL_UINT32(1U, get_pcnt_count());
@@ -202,8 +193,7 @@ namespace test::timer_pcnt {
 
                 gpio_set_level(lb::OUTPUT_A.port, lb::OUTPUT_A.pin, true);
                 delay_us(20);
-                TEST_ASSERT_EQUAL_UINT32((edge == PCNT_RISING_EDGE) ? 1U : 0U,
-                                         get_pcnt_count());
+                TEST_ASSERT_EQUAL_UINT32((edge == PCNT_RISING_EDGE) ? 1U : 0U, get_pcnt_count());
                 gpio_set_level(lb::OUTPUT_A.port, lb::OUTPUT_A.pin, false);
                 delay_us(20);
                 TEST_ASSERT_EQUAL_UINT32(1U, get_pcnt_count());
@@ -215,8 +205,7 @@ namespace test::timer_pcnt {
         }
 
         void pcnt_mode_2_prescaler_divides_the_count() {
-            for (const auto& [prescaler, divisor] :
-                 std::array<std::pair<pcnt_prescaler_t, uint32_t>, 3>{{
+            for (const auto& [prescaler, divisor] : std::array<std::pair<pcnt_prescaler_t, uint32_t>, 3>{{
                      {PCNT_ETR_DIV_2, 2},
                      {PCNT_ETR_DIV_4, 4},
                      {PCNT_ETR_DIV_8, 8},
@@ -226,10 +215,9 @@ namespace test::timer_pcnt {
 
                 lb::pulses(lb::OUTPUT_A, 800, 4);
                 delay_us(20);
-                TEST_ASSERT_UINT32_WITHIN(
-                    1U,
-                    800U / divisor,
-                    get_pcnt_count()); // +/- 1 for where in its cycle the prescaler starts
+                TEST_ASSERT_UINT32_WITHIN(1U,
+                                          800U / divisor,
+                                          get_pcnt_count()); // +/- 1 for where in its cycle the prescaler starts
             }
         }
 
@@ -279,21 +267,17 @@ namespace test::timer_pcnt {
         void pcnt_set_and_get_count_respect_the_counter_width() {
             lb::reset();
             uint32_t value = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pcnt_get_count(nullptr, &value));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pcnt_get_count(MEAS, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pcnt_get_count(nullptr, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pcnt_get_count(MEAS, nullptr));
             TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pcnt_set_count(nullptr, 0));
 
             // 16 bit timer
             TEST_ASSERT_EQUAL(HAL_OK, pcnt_set_count(GEN, UINT16_MAX - 5U));
             TEST_ASSERT_EQUAL(HAL_OK, pcnt_get_count(GEN, &value));
             TEST_ASSERT_EQUAL_UINT32(UINT16_MAX - 5U, value);
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pcnt_set_count(GEN, UINT16_MAX + 1U));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pcnt_set_count(GEN, UINT16_MAX + 1U));
             TEST_ASSERT_EQUAL(HAL_OK, pcnt_get_count(GEN, &value));
-            TEST_ASSERT_EQUAL_UINT32(
-                UINT16_MAX - 5U, value); // The rejected write changed nothing
+            TEST_ASSERT_EQUAL_UINT32(UINT16_MAX - 5U, value); // The rejected write changed nothing
 
             // 32 bit timer
             TEST_ASSERT_EQUAL(HAL_OK, pcnt_set_count(MEAS, UINT32_MAX - 5U));
@@ -318,13 +302,12 @@ namespace test::timer_pcnt {
             TEST_ASSERT_EQUAL(HAL_OK, pcnt_stop(MEAS));
             const uint32_t cycles = DWT->CYCCNT - start;
 
-            const uint32_t expected_pulses = (uint32_t)round_div_u64(
-                frequency * (uint64_t)cycles, get_system_core_clock());
+            const uint32_t expected_pulses =
+                (uint32_t)round_div_u64(frequency * (uint64_t)cycles, get_system_core_clock());
 
-            TEST_ASSERT_UINT32_WITHIN(
-                round_div_u32(expected_pulses, 200), // 0.5% error
-                expected_pulses,
-                get_pcnt_count());
+            TEST_ASSERT_UINT32_WITHIN(round_div_u32(expected_pulses, 200), // 0.5% error
+                                      expected_pulses,
+                                      get_pcnt_count());
         }
 
         void pcnt_deinit_stops_counting() {
@@ -343,8 +326,7 @@ namespace test::timer_pcnt {
             lb::reset();
             const auto decoder = qdec();
             TEST_ASSERT_EQUAL(HAL_OK, qdec_init(MEAS, &decoder));
-            start_counting(
-                pcnt_1()); // Must get_pcnt_count pulses now, not quadrature steps
+            start_counting(pcnt_1()); // Must get_pcnt_count pulses now, not quadrature steps
 
             lb::pulses(lb::OUTPUT_A, 10, 4);
             delay_us(20);
@@ -363,8 +345,7 @@ namespace test::timer_pcnt {
 
             auto bad_filter      = good;
             bad_filter.filter_ns = 1'000'000'000U;
-            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              qdec_init(MEAS, &bad_filter));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, qdec_init(MEAS, &bad_filter));
         }
 
         void qdec_init_configures_both_gpio_pins() {
@@ -391,8 +372,7 @@ namespace test::timer_pcnt {
 
                 lb::quad_walk(50, true); // A leads B
                 delay_us(20);
-                TEST_ASSERT_EQUAL_INT32(50 * counts_per_cycle(mode),
-                                        get_pcnt_count_signed());
+                TEST_ASSERT_EQUAL_INT32(50 * counts_per_cycle(mode), get_pcnt_count_signed());
 
                 lb::quad_walk(50, false); // B leads A
                 delay_us(20);
@@ -411,8 +391,7 @@ namespace test::timer_pcnt {
 
                 lb::quad_walk(50, false);
                 delay_us(20);
-                TEST_ASSERT_EQUAL_INT32(-50 * counts_per_cycle(mode),
-                                        get_pcnt_count_signed());
+                TEST_ASSERT_EQUAL_INT32(-50 * counts_per_cycle(mode), get_pcnt_count_signed());
             }
         }
 
@@ -429,8 +408,7 @@ namespace test::timer_pcnt {
 
                 lb::quad_walk(50, true);
                 delay_us(20);
-                TEST_ASSERT_EQUAL_INT32(-50 * counts_per_cycle(mode),
-                                        get_pcnt_count_signed());
+                TEST_ASSERT_EQUAL_INT32(-50 * counts_per_cycle(mode), get_pcnt_count_signed());
             }
         }
 
@@ -445,8 +423,7 @@ namespace test::timer_pcnt {
             delay_us(50);
 
             // It should be 0 pulses, but the first transition would trigger an edge
-            TEST_ASSERT_INT32_WITHIN(
-                1 * counts_per_cycle(), 0, get_pcnt_count_signed());
+            TEST_ASSERT_INT32_WITHIN(1 * counts_per_cycle(), 0, get_pcnt_count_signed());
 
             lb::quad_walk(25, true);
             delay_us(50);
@@ -511,15 +488,12 @@ namespace test::timer_pcnt {
             const uint32_t cycles = DWT->CYCCNT - start;
 
             // A quarter of the pulses reach the counter
-            const uint32_t expected_pulses = round_div_u32(
-                (uint32_t)round_div_u64(100'000ULL * (uint64_t)cycles,
-                                        get_system_core_clock()),
-                4);
+            const uint32_t expected_pulses =
+                round_div_u32((uint32_t)round_div_u64(100'000ULL * (uint64_t)cycles, get_system_core_clock()), 4);
 
-            TEST_ASSERT_UINT32_WITHIN(
-                round_div_u32(expected_pulses, 200), // 0.5% error
-                expected_pulses,
-                get_pcnt_count());
+            TEST_ASSERT_UINT32_WITHIN(round_div_u32(expected_pulses, 200), // 0.5% error
+                                      expected_pulses,
+                                      get_pcnt_count());
         }
 
         void qdec_single_channel_modes_ignore_the_other_channel() {

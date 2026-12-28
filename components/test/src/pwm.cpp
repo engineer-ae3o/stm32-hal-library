@@ -43,8 +43,7 @@ namespace test::pwm {
 
         inline uint32_t get_gpio_afr(GPIO_TypeDef* port, gpio_pin_t pin) {
             const uint32_t p = std::to_underlying(pin);
-            return (p < 8U) ? ((port->AFR[0] >> (p * 4U)) & 0xFU)
-                            : ((port->AFR[1] >> ((p - 8U) * 4U)) & 0xFU);
+            return (p < 8U) ? ((port->AFR[0] >> (p * 4U)) & 0xFU) : ((port->AFR[1] >> ((p - 8U) * 4U)) & 0xFU);
         }
 
         // Per channel register layout. Mirrors the hardware's fixed CCMRx/CCER/CR2 bit
@@ -65,8 +64,7 @@ namespace test::pwm {
             uint32_t oisxn;
         };
 
-        inline channel_regs_t get_channel_regs(TIM_TypeDef*    handle,
-                                               timer_channel_t channel) {
+        inline channel_regs_t get_channel_regs(TIM_TypeDef* handle, timer_channel_t channel) {
             switch (channel) {
                 case TIMER_CHANNEL_1:
                     return {
@@ -128,8 +126,7 @@ namespace test::pwm {
             }
         }
 
-        inline volatile uint32_t* get_ccr(TIM_TypeDef*    handle,
-                                          timer_channel_t channel) {
+        inline volatile uint32_t* get_ccr(TIM_TypeDef* handle, timer_channel_t channel) {
             switch (channel) {
                 case TIMER_CHANNEL_1:
                     return &handle->CCR1;
@@ -173,10 +170,8 @@ namespace test::pwm {
             return pred();
         }
 
-        constexpr timer_channel_config_t make_channel(timer_channel_t channel,
-                                                      board_pin_t     pin,
-                                                      bool invert = false,
-                                                      bool idle   = false) {
+        constexpr timer_channel_config_t
+        make_channel(timer_channel_t channel, board_pin_t pin, bool invert = false, bool idle = false) {
             return {
                 .output_polarity   = invert,
                 .output_idle_state = idle,
@@ -190,19 +185,15 @@ namespace test::pwm {
             pwm_gp_timer_config_t config{};
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(nullptr, &config));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_GP16, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(nullptr, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_GP16, nullptr));
 
             auto zero_channels         = config;
             zero_channels.num_channels = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_GP16, &zero_channels));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_GP16, &zero_channels));
         }
 
         void timer_init_rejects_too_many_channels_per_timer_class() {
@@ -214,21 +205,17 @@ namespace test::pwm {
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             for (size_t i = 0; i < MAX_TIM2_CHANNELS; i++) {
-                config.channels[i] = make_channel(
-                    static_cast<timer_channel_t>(i), BOARD_TIM3_CH1_PA6);
+                config.channels[i] = make_channel(static_cast<timer_channel_t>(i), BOARD_TIM3_CH1_PA6);
             }
 
             config.num_channels = MAX_TIM1_CHANNELS + 1;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_GP16, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_GP16, &config));
 
             config.num_channels = MAX_TIM9_CHANNELS + 1;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_LITE2, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_LITE2, &config));
 
             config.num_channels = MAX_TIM10_CHANNELS + 1;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_LITE1, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_LITE1, &config));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_LITE2, false));
@@ -239,9 +226,8 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_LITE1, true));
 
             pwm_gp_timer_config_t config{};
-            config.pwm_mode = PWM_MODE_1;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM10_CH1_PB8);
+            config.pwm_mode     = PWM_MODE_1;
+            config.channels[0]  = make_channel(TIMER_CHANNEL_1, BOARD_TIM10_CH1_PB8);
             config.num_channels = 1;
 
             for (const auto mode : {OUTPUT_COMPARE_EDGE_RIGHT_ALIGNED,
@@ -249,8 +235,7 @@ namespace test::pwm {
                                     OUTPUT_COMPARE_CENTER_ALIGNED_MODE_2,
                                     OUTPUT_COMPARE_CENTER_ALIGNED_MODE_3}) {
                 config.pwm_count_mode = mode;
-                TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                                  pwm_gp_timer_init(TIM_LITE1, &config));
+                TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_LITE1, &config));
             }
 
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
@@ -267,16 +252,12 @@ namespace test::pwm {
             pwm_gp_timer_config_t config{};
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            config.channels[0]    = make_channel(
-                static_cast<timer_channel_t>(0xFF), BOARD_TIM3_CH1_PA6);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(static_cast<timer_channel_t>(0xFF), BOARD_TIM3_CH1_PA6);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_gp_timer_init(TIM_GP16, &config));
-            TEST_ASSERT_EQUAL_UINT32(
-                0,
-                TIM_GP16
-                    ->CCMR1); // Never written to, since the rejection happens before writeback
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_gp_timer_init(TIM_GP16, &config));
+            TEST_ASSERT_EQUAL_UINT32(0,
+                                     TIM_GP16->CCMR1); // Never written to, since the rejection happens before writeback
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
@@ -288,14 +269,10 @@ namespace test::pwm {
             config.pwm_mode       = PWM_MODE_2;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
 
-            config.channels[0] = make_channel(
-                TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6, /*invert=*/false);
-            config.channels[1] = make_channel(
-                TIMER_CHANNEL_2, BOARD_TIM3_CH2_PA7, /*invert=*/true);
-            config.channels[2] = make_channel(
-                TIMER_CHANNEL_3, BOARD_TIM3_CH3_PB0, /*invert=*/false);
-            config.channels[3] = make_channel(
-                TIMER_CHANNEL_4, BOARD_TIM3_CH4_PB1, /*invert=*/true);
+            config.channels[0]  = make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6, /*invert=*/false);
+            config.channels[1]  = make_channel(TIMER_CHANNEL_2, BOARD_TIM3_CH2_PA7, /*invert=*/true);
+            config.channels[2]  = make_channel(TIMER_CHANNEL_3, BOARD_TIM3_CH3_PB0, /*invert=*/false);
+            config.channels[3]  = make_channel(TIMER_CHANNEL_4, BOARD_TIM3_CH4_PB1, /*invert=*/true);
             config.num_channels = 4;
 
             TEST_ASSERT_EQUAL(HAL_OK, pwm_gp_timer_init(TIM_GP16, &config));
@@ -303,22 +280,16 @@ namespace test::pwm {
             for (const auto& ch_cfg : config.channels) {
                 const auto regs = get_channel_regs(TIM_GP16, ch_cfg.channel);
                 TEST_ASSERT_EQUAL_UINT32(0,
-                                         (*regs.ccmr >> regs.ccxs_pos) &
-                                             0b11U); // CCxS == 00: output
+                                         (*regs.ccmr >> regs.ccxs_pos) & 0b11U); // CCxS == 00: output
                 TEST_ASSERT_TRUE(*regs.ccmr & regs.ocxpe);
-                TEST_ASSERT_EQUAL_UINT32(std::to_underlying(PWM_MODE_2),
-                                         (*regs.ccmr >> regs.ocxm_pos) &
-                                             0b111U);
+                TEST_ASSERT_EQUAL_UINT32(std::to_underlying(PWM_MODE_2), (*regs.ccmr >> regs.ocxm_pos) & 0b111U);
                 TEST_ASSERT_TRUE(TIM_GP16->CCER & regs.ccxe);
-                TEST_ASSERT_EQUAL(
-                    ch_cfg.output_polarity,
-                    static_cast<bool>(TIM_GP16->CCER & regs.ccxp));
+                TEST_ASSERT_EQUAL(ch_cfg.output_polarity, static_cast<bool>(TIM_GP16->CCER & regs.ccxp));
             }
 
             TEST_ASSERT_TRUE(TIM_GP16->CR1 & TIM_CR1_ARPE);
-            TEST_ASSERT_EQUAL_UINT32(
-                std::to_underlying(OUTPUT_COMPARE_EDGE_LEFT_ALIGNED),
-                TIM_GP16->CR1 & (TIM_CR1_CMS | TIM_CR1_DIR));
+            TEST_ASSERT_EQUAL_UINT32(std::to_underlying(OUTPUT_COMPARE_EDGE_LEFT_ALIGNED),
+                                     TIM_GP16->CR1 & (TIM_CR1_CMS | TIM_CR1_DIR));
 
             reset_pwm(TIM_GP16);
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
@@ -330,19 +301,14 @@ namespace test::pwm {
             pwm_gp_timer_config_t config{};
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
+            config.num_channels   = 1;
 
             TEST_ASSERT_EQUAL(HAL_OK, pwm_gp_timer_init(TIM_GP16, &config));
 
             TEST_ASSERT_TRUE(RCC->AHB1ENR & RCC_AHB1ENR_GPIOAEN);
-            TEST_ASSERT_EQUAL_UINT32(
-                0b10U,
-                get_gpio_moder(GPIOA, GPIO_PIN_6)); // Alternate function mode
-            TEST_ASSERT_EQUAL_UINT32(
-                2U,
-                get_gpio_afr(GPIOA, GPIO_PIN_6)); // AF2, per BOARD_TIM3_CH1_PA6
+            TEST_ASSERT_EQUAL_UINT32(0b10U, get_gpio_moder(GPIOA, GPIO_PIN_6)); // Alternate function mode
+            TEST_ASSERT_EQUAL_UINT32(2U, get_gpio_afr(GPIOA, GPIO_PIN_6));      // AF2, per BOARD_TIM3_CH1_PA6
 
             reset_pwm(TIM_GP16);
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
@@ -352,31 +318,24 @@ namespace test::pwm {
             pwm_advanced_timer_config_t config{};
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            config.wp_level =
-                WP_OFF; // Never anything else yet. See note above the test suite
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.wp_level       = WP_OFF; // Never anything else yet. See note above the test suite
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_advanced_timer_init(nullptr, &config));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_advanced_timer_init(TIM_ADV, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_advanced_timer_init(nullptr, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_advanced_timer_init(TIM_ADV, nullptr));
 
             auto zero_channels         = config;
             zero_channels.num_channels = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_advanced_timer_init(TIM_ADV, &zero_channels));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_advanced_timer_init(TIM_ADV, &zero_channels));
 
             auto too_many         = config;
             too_many.num_channels = MAX_TIM1_CHANNELS + 1;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_advanced_timer_init(TIM_ADV, &too_many));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_advanced_timer_init(TIM_ADV, &too_many));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP32, true));
             TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              pwm_advanced_timer_init(
-                                  TIM_GP32, &config)); // not an advanced timer
+                              pwm_advanced_timer_init(TIM_GP32, &config)); // not an advanced timer
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP32, false));
         }
 
@@ -384,44 +343,31 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
 
             pwm_advanced_timer_config_t config{};
-            config.pwm_mode       = PWM_MODE_1;
-            config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            config.wp_level       = WP_OFF;
+            config.pwm_mode                   = PWM_MODE_1;
+            config.pwm_count_mode             = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
+            config.wp_level                   = WP_OFF;
             config.use_complementary_channels = true;
 
-            config.channels[0] = make_channel(
-                TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8, /*invert=*/false);
-            config.channels[1] = make_channel(
-                TIMER_CHANNEL_2, BOARD_TIM1_CH2_PA9, /*invert=*/true);
-            config.channels[2] = make_channel(
-                TIMER_CHANNEL_3, BOARD_TIM1_CH3_PA10, /*invert=*/false);
-            config.channels[3] = make_channel(
-                TIMER_CHANNEL_4, BOARD_TIM1_CH4_PA11, /*invert=*/true);
+            config.channels[0]  = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8, /*invert=*/false);
+            config.channels[1]  = make_channel(TIMER_CHANNEL_2, BOARD_TIM1_CH2_PA9, /*invert=*/true);
+            config.channels[2]  = make_channel(TIMER_CHANNEL_3, BOARD_TIM1_CH3_PA10, /*invert=*/false);
+            config.channels[3]  = make_channel(TIMER_CHANNEL_4, BOARD_TIM1_CH4_PA11, /*invert=*/true);
             config.num_channels = 4;
 
-            config.complementary_channels[0] = {.output_polarity   = true,
-                                                .output_idle_state = true,
-                                                .gpio_pin =
-                                                    BOARD_TIM1_CH1N_PA7};
-            config.complementary_channels[1] = {.output_polarity   = false,
-                                                .output_idle_state = false,
-                                                .gpio_pin =
-                                                    BOARD_TIM1_CH2N_PB0};
-            config.complementary_channels[2] = {.output_polarity   = true,
-                                                .output_idle_state = true,
-                                                .gpio_pin =
-                                                    BOARD_TIM1_CH3N_PB1};
+            config.complementary_channels[0] = {
+                .output_polarity = true, .output_idle_state = true, .gpio_pin = BOARD_TIM1_CH1N_PA7};
+            config.complementary_channels[1] = {
+                .output_polarity = false, .output_idle_state = false, .gpio_pin = BOARD_TIM1_CH2N_PB0};
+            config.complementary_channels[2] = {
+                .output_polarity = true, .output_idle_state = true, .gpio_pin = BOARD_TIM1_CH3N_PB1};
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
 
             for (const auto& ch_cfg : config.channels) {
                 const auto regs = get_channel_regs(TIM_ADV, ch_cfg.channel);
                 TEST_ASSERT_TRUE(TIM_ADV->CCER & regs.ccxe);
-                TEST_ASSERT_EQUAL(ch_cfg.output_polarity,
-                                  static_cast<bool>(TIM_ADV->CCER & regs.ccxp));
-                TEST_ASSERT_EQUAL(ch_cfg.output_idle_state,
-                                  static_cast<bool>(TIM_ADV->CR2 & regs.oisx));
+                TEST_ASSERT_EQUAL(ch_cfg.output_polarity, static_cast<bool>(TIM_ADV->CCER & regs.ccxp));
+                TEST_ASSERT_EQUAL(ch_cfg.output_idle_state, static_cast<bool>(TIM_ADV->CR2 & regs.oisx));
             }
 
             // Channels 0-2 have complementary outputs
@@ -430,11 +376,8 @@ namespace test::pwm {
                 const auto  regs    = get_channel_regs(TIM_ADV, channel);
                 const auto& comp    = config.complementary_channels[i];
                 TEST_ASSERT_TRUE(TIM_ADV->CCER & regs.ccxne);
-                TEST_ASSERT_EQUAL(
-                    comp.output_polarity,
-                    static_cast<bool>(TIM_ADV->CCER & regs.ccxnp));
-                TEST_ASSERT_EQUAL(comp.output_idle_state,
-                                  static_cast<bool>(TIM_ADV->CR2 & regs.oisxn));
+                TEST_ASSERT_EQUAL(comp.output_polarity, static_cast<bool>(TIM_ADV->CCER & regs.ccxnp));
+                TEST_ASSERT_EQUAL(comp.output_idle_state, static_cast<bool>(TIM_ADV->CR2 & regs.oisxn));
             }
 
             // Channel 3 has no complementary output: its N bits must stay clear
@@ -455,22 +398,18 @@ namespace test::pwm {
             config.ossi           = true;
             config.clk_div        = TIM_CLK_DIV_4;
             config.repetition_cnt = 7;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
 
             TEST_ASSERT_TRUE(TIM_ADV->BDTR & TIM_BDTR_OSSR);
             TEST_ASSERT_TRUE(TIM_ADV->BDTR & TIM_BDTR_OSSI);
             TEST_ASSERT_EQUAL_UINT32(7, TIM_ADV->RCR & TIM_RCR_REP);
             TEST_ASSERT_EQUAL_UINT32(std::to_underlying(TIM_CLK_DIV_4),
-                                     (TIM_ADV->CR1 & TIM_CR1_CKD) >>
-                                         TIM_CR1_CKD_Pos);
-            TEST_ASSERT_EQUAL_UINT32(
-                std::to_underlying(OUTPUT_COMPARE_CENTER_ALIGNED_MODE_1),
-                TIM_ADV->CR1 & TIM_CR1_CMS);
+                                     (TIM_ADV->CR1 & TIM_CR1_CKD) >> TIM_CR1_CKD_Pos);
+            TEST_ASSERT_EQUAL_UINT32(std::to_underlying(OUTPUT_COMPARE_CENTER_ALIGNED_MODE_1),
+                                     TIM_ADV->CR1 & TIM_CR1_CMS);
 
             reset_pwm(TIM_ADV);
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, false));
@@ -495,10 +434,9 @@ namespace test::pwm {
             for (const auto& range : RANGES) {
                 reset_pwm(TIM_ADV);
 
-                constexpr uint64_t DENOM =
-                    1'000'000'000ULL; // clk_div == TIM_CLK_DIV_1
-                const uint32_t dead_time_ns = (uint32_t)ceil_div_u64(
-                    (uint64_t)range.target_ticks * DENOM, timer_freq_hz);
+                constexpr uint64_t DENOM = 1'000'000'000ULL; // clk_div == TIM_CLK_DIV_1
+                const uint32_t     dead_time_ns =
+                    (uint32_t)ceil_div_u64((uint64_t)range.target_ticks * DENOM, timer_freq_hz);
 
                 pwm_advanced_timer_config_t config{};
                 config.pwm_mode       = PWM_MODE_1;
@@ -506,18 +444,14 @@ namespace test::pwm {
                 config.wp_level       = WP_OFF;
                 config.clk_div        = TIM_CLK_DIV_1;
                 config.dead_time_ns   = dead_time_ns;
-                config.channels[0] =
-                    make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-                config.num_channels = 1;
+                config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+                config.num_channels   = 1;
 
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_advanced_timer_init(TIM_ADV, &config));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
 
-                const uint8_t dtg =
-                    (TIM_ADV->BDTR & TIM_BDTR_DTG) >> TIM_BDTR_DTG_Pos;
-                const uint32_t expected_ticks = (uint32_t)ceil_div_u64(
-                    (uint64_t)dead_time_ns * timer_freq_hz, DENOM);
-                const uint32_t decoded_ticks = decode_dtg_ticks(dtg);
+                const uint8_t  dtg            = (TIM_ADV->BDTR & TIM_BDTR_DTG) >> TIM_BDTR_DTG_Pos;
+                const uint32_t expected_ticks = (uint32_t)ceil_div_u64((uint64_t)dead_time_ns * timer_freq_hz, DENOM);
+                const uint32_t decoded_ticks  = decode_dtg_ticks(dtg);
 
                 // Encoding rounds UP to the nearest representable value for its range's step size
                 TEST_ASSERT_TRUE(decoded_ticks >= expected_ticks);
@@ -537,12 +471,10 @@ namespace test::pwm {
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
             config.dead_time_ns   = 0;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
             TEST_ASSERT_EQUAL_UINT32(0, TIM_ADV->BDTR & TIM_BDTR_DTG);
 
             reset_pwm(TIM_ADV);
@@ -555,9 +487,8 @@ namespace test::pwm {
             const uint32_t timer_freq_hz = timer_get_frequency_hz(TIM_ADV);
 
             // One tick past range 4's ceiling of 1008
-            constexpr uint64_t DENOM = 1'000'000'000ULL;
-            const uint32_t     dead_time_ns =
-                (uint32_t)ceil_div_u64(1009ULL * DENOM, timer_freq_hz);
+            constexpr uint64_t DENOM        = 1'000'000'000ULL;
+            const uint32_t     dead_time_ns = (uint32_t)ceil_div_u64(1009ULL * DENOM, timer_freq_hz);
 
             pwm_advanced_timer_config_t config{};
             config.pwm_mode       = PWM_MODE_1;
@@ -565,14 +496,11 @@ namespace test::pwm {
             config.wp_level       = WP_OFF;
             config.clk_div        = TIM_CLK_DIV_1;
             config.dead_time_ns   = dead_time_ns;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
-            TEST_ASSERT_EQUAL_UINT32(
-                0, TIM_ADV->BDTR); // Rejected before BDTR is ever written
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL_UINT32(0, TIM_ADV->BDTR); // Rejected before BDTR is ever written
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, false));
         }
@@ -585,9 +513,8 @@ namespace test::pwm {
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
             config.break_input.use_break_input = true;
             config.break_input.active_low      = false;
@@ -596,20 +523,15 @@ namespace test::pwm {
             config.break_input.callback        = {.cb = brk_cb, .arg = nullptr};
 
             s_brk_fired = false;
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
 
             TEST_ASSERT_TRUE(TIM_ADV->BDTR & TIM_BDTR_BKE);
-            TEST_ASSERT_TRUE(
-                TIM_ADV->BDTR &
-                TIM_BDTR_BKP); // active_low == false -> BKP set (active high)
+            TEST_ASSERT_TRUE(TIM_ADV->BDTR & TIM_BDTR_BKP); // active_low == false -> BKP set (active high)
             TEST_ASSERT_TRUE(TIM_ADV->BDTR & TIM_BDTR_AOE);
             TEST_ASSERT_TRUE(TIM_ADV->DIER & TIM_DIER_BIE);
             TEST_ASSERT_TRUE(RCC->AHB1ENR & RCC_AHB1ENR_GPIOAEN);
-            TEST_ASSERT_EQUAL_UINT32(
-                1U,
-                get_gpio_afr(GPIOA,
-                             GPIO_PIN_6)); // AF1, per BOARD_TIM1_BKIN_PA6
+            TEST_ASSERT_EQUAL_UINT32(1U, get_gpio_afr(GPIOA,
+                                                      GPIO_PIN_6)); // AF1, per BOARD_TIM1_BKIN_PA6
 
             // Simulate a break event with the BG bit in the event generation register.
             TIM_ADV->EGR = TIM_EGR_BG;
@@ -632,17 +554,15 @@ namespace test::pwm {
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
             config.break_input.use_break_input = true;
             config.break_input.active_low      = true;
             config.break_input.gpio_pin        = BOARD_TIM1_BKIN_PA6;
             config.break_input.callback        = {.cb = brk_cb, .arg = nullptr};
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
             TEST_ASSERT_FALSE(TIM_ADV->BDTR & TIM_BDTR_BKP);
 
             reset_pwm(TIM_ADV);
@@ -652,12 +572,9 @@ namespace test::pwm {
         void start_rejects_invalid_arguments() {
             auto*    bogus    = reinterpret_cast<TIM_TypeDef*>(1);
             uint32_t max_duty = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_start(nullptr, 1000, &max_duty));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_start(bogus, 0, &max_duty));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_start(bogus, 1000, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_start(nullptr, 1000, &max_duty));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_start(bogus, 0, &max_duty));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_start(bogus, 1000, nullptr));
         }
 
         void start_rejects_a_frequency_above_the_timer_clock() {
@@ -666,9 +583,7 @@ namespace test::pwm {
             const uint32_t timer_freq_hz = timer_get_frequency_hz(TIM_GP16);
 
             uint32_t max_duty = 0;
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_NOT_SUPPORTED,
-                pwm_start(TIM_GP16, timer_freq_hz + 1, &max_duty));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, pwm_start(TIM_GP16, timer_freq_hz + 1, &max_duty));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
@@ -680,21 +595,18 @@ namespace test::pwm {
 
                 constexpr uint32_t REQUESTED_HZ = 1000;
                 uint32_t           max_duty     = 0;
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_start(handle, REQUESTED_HZ, &max_duty));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_start(handle, REQUESTED_HZ, &max_duty));
 
                 const uint32_t timer_freq_hz = timer_get_frequency_hz(handle);
                 const uint64_t psc_plus_1    = (uint64_t)handle->PSC + 1;
                 const uint64_t arr_plus_1    = (uint64_t)handle->ARR + 1;
-                const uint64_t achieved_hz =
-                    timer_freq_hz / (psc_plus_1 * arr_plus_1);
+                const uint64_t achieved_hz   = timer_freq_hz / (psc_plus_1 * arr_plus_1);
 
                 constexpr uint64_t tolerance = (REQUESTED_HZ / 100) + 1;
                 TEST_ASSERT_TRUE(achieved_hz >= (REQUESTED_HZ - tolerance));
                 TEST_ASSERT_TRUE(achieved_hz <= (REQUESTED_HZ + tolerance));
 
-                TEST_ASSERT_EQUAL_UINT32(
-                    handle->ARR + 1, max_duty); // Edge aligned: max == ARR + 1
+                TEST_ASSERT_EQUAL_UINT32(handle->ARR + 1, max_duty); // Edge aligned: max == ARR + 1
 
                 TEST_ASSERT_TRUE(handle->CR1 & TIM_CR1_CEN);
                 TEST_ASSERT_FALSE(handle->SR & TIM_SR_UIF);
@@ -713,21 +625,18 @@ namespace test::pwm {
 
             constexpr uint32_t REQUESTED_HZ = 500;
             uint32_t           max_duty     = 0;
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_start(TIM_GP16, REQUESTED_HZ, &max_duty));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_start(TIM_GP16, REQUESTED_HZ, &max_duty));
 
             const uint32_t timer_freq_hz = timer_get_frequency_hz(TIM_GP16);
             const uint64_t psc_plus_1    = (uint64_t)TIM_GP16->PSC + 1;
             const uint64_t arr           = TIM_GP16->ARR;
-            const uint64_t achieved_hz =
-                timer_freq_hz / (2ULL * psc_plus_1 * arr);
+            const uint64_t achieved_hz   = timer_freq_hz / (2ULL * psc_plus_1 * arr);
 
             constexpr uint64_t tolerance = (REQUESTED_HZ / 100) + 1;
             TEST_ASSERT_TRUE(achieved_hz >= (REQUESTED_HZ - tolerance));
             TEST_ASSERT_TRUE(achieved_hz <= (REQUESTED_HZ + tolerance));
 
-            TEST_ASSERT_EQUAL_UINT32(
-                TIM_GP16->ARR, max_duty); // Center aligned: max == ARR, no +1
+            TEST_ASSERT_EQUAL_UINT32(TIM_GP16->ARR, max_duty); // Center aligned: max == ARR, no +1
 
             TEST_ASSERT_EQUAL(HAL_OK, pwm_freeze_timer(TIM_GP16));
             reset_pwm(TIM_GP16);
@@ -741,16 +650,10 @@ namespace test::pwm {
             // Edge aligned by default (CMS == 0): max duty == 1000
             TIM_GP16->ARR = 999;
 
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_set_duty_cycle(nullptr, TIMER_CHANNEL_1, 500));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 999 + 2));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_set_duty_cycle(
-                    TIM_GP16, static_cast<timer_channel_t>(0xFF), 500));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_set_duty_cycle(nullptr, TIMER_CHANNEL_1, 500));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 999 + 2));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
+                              pwm_set_duty_cycle(TIM_GP16, static_cast<timer_channel_t>(0xFF), 500));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
@@ -760,11 +663,8 @@ namespace test::pwm {
             reset_pwm(TIM_GP16);
             TIM_GP16->ARR = 999; // CMS == 0: edge aligned, max == 1000
 
-            TEST_ASSERT_EQUAL(
-                HAL_OK, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1000));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1001));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1000));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1001));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
@@ -773,14 +673,11 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
             reset_pwm(TIM_GP16);
             TIM_GP16->ARR = 999;
-            TIM_GP16->CR1 |= std::to_underlying(
-                OUTPUT_COMPARE_CENTER_ALIGNED_MODE_1); // CMS != 0: center aligned, max == ARR == 999
+            TIM_GP16->CR1 |=
+                std::to_underlying(OUTPUT_COMPARE_CENTER_ALIGNED_MODE_1); // CMS != 0: center aligned, max == ARR == 999
 
-            TEST_ASSERT_EQUAL(
-                HAL_OK, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 999));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1000));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 999));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_set_duty_cycle(TIM_GP16, TIMER_CHANNEL_1, 1000));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
@@ -792,9 +689,7 @@ namespace test::pwm {
             reset_pwm(TIM_GP32);
             TIM_GP32->ARR = UINT32_MAX;
 
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                pwm_set_duty_cycle(TIM_GP32, TIMER_CHANNEL_1, UINT32_MAX));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_set_duty_cycle(TIM_GP32, TIMER_CHANNEL_1, UINT32_MAX));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP32, false));
         }
@@ -804,12 +699,8 @@ namespace test::pwm {
             reset_pwm(TIM_GP16);
             TIM_GP16->ARR = 999;
 
-            for (const auto channel : {TIMER_CHANNEL_1,
-                                       TIMER_CHANNEL_2,
-                                       TIMER_CHANNEL_3,
-                                       TIMER_CHANNEL_4}) {
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_set_duty_cycle(TIM_GP16, channel, 250));
+            for (const auto channel : {TIMER_CHANNEL_1, TIMER_CHANNEL_2, TIMER_CHANNEL_3, TIMER_CHANNEL_4}) {
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_set_duty_cycle(TIM_GP16, channel, 250));
                 TEST_ASSERT_EQUAL_UINT32(250, *get_ccr(TIM_GP16, channel));
             }
 
@@ -847,26 +738,19 @@ namespace test::pwm {
         }
 
         void pause_and_resume_channel_reject_invalid_arguments() {
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_pause_channel(nullptr, TIMER_CHANNEL_1));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_resume_channel(nullptr, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_pause_channel(nullptr, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_resume_channel(nullptr, TIMER_CHANNEL_1));
 
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_pause_channel(TIM_GP16, static_cast<timer_channel_t>(4)));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_resume_channel(TIM_GP16, static_cast<timer_channel_t>(4)));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_pause_channel(TIM_GP16, static_cast<timer_channel_t>(4)));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_resume_channel(TIM_GP16, static_cast<timer_channel_t>(4)));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, false));
         }
 
         void pause_resume_channel_toggle_output_on_non_advanced_timers() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
             reset_pwm(TIM_GP16);
-            TIM_GP16->CCER |=
-                TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC3E | TIM_CCER_CC4E;
+            TIM_GP16->CCER |= TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC3E | TIM_CCER_CC4E;
 
             for (const auto channel : {
                      TIMER_CHANNEL_1,
@@ -878,8 +762,7 @@ namespace test::pwm {
                 TEST_ASSERT_EQUAL(HAL_OK, pwm_pause_channel(TIM_GP16, channel));
                 TEST_ASSERT_FALSE(TIM_GP16->CCER & regs.ccxe);
 
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_resume_channel(TIM_GP16, channel));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_resume_channel(TIM_GP16, channel));
                 TEST_ASSERT_TRUE(TIM_GP16->CCER & regs.ccxe);
             }
 
@@ -891,34 +774,22 @@ namespace test::pwm {
             reset_pwm(TIM_ADV);
             TIM_ADV->CCER = TIM_CCER_CC1E | TIM_CCER_CC1NE | TIM_CCER_CC4E;
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_pause_channel(TIM_ADV, TIMER_CHANNEL_1));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                pwm_pause_complementary_channel(TIM_ADV, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_pause_channel(TIM_ADV, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_pause_complementary_channel(TIM_ADV, TIMER_CHANNEL_1));
             TEST_ASSERT_FALSE(TIM_ADV->CCER & (TIM_CCER_CC1E | TIM_CCER_CC1NE));
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_resume_channel(TIM_ADV, TIMER_CHANNEL_1));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                pwm_resume_complementary_channel(TIM_ADV, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_resume_channel(TIM_ADV, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_resume_complementary_channel(TIM_ADV, TIMER_CHANNEL_1));
             TEST_ASSERT_TRUE(TIM_ADV->CCER & (TIM_CCER_CC1E | TIM_CCER_CC1NE));
 
             // Channel 4 has no complementary output: pausing it must not touch bits outside CC4E
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_pause_channel(TIM_ADV, TIMER_CHANNEL_4));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_pause_channel(TIM_ADV, TIMER_CHANNEL_4));
             TEST_ASSERT_FALSE(TIM_ADV->CCER & TIM_CCER_CC4E);
-            TEST_ASSERT_TRUE(TIM_ADV->CCER &
-                             TIM_CCER_CC1E); // untouched by the channel-3 call
+            TEST_ASSERT_TRUE(TIM_ADV->CCER & TIM_CCER_CC1E); // untouched by the channel-3 call
 
             // Channel 4 has no complementary output, so *_complementary* API should fail with it
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_pause_complementary_channel(TIM_ADV, TIMER_CHANNEL_4));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_resume_complementary_channel(TIM_ADV, TIMER_CHANNEL_4));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_pause_complementary_channel(TIM_ADV, TIMER_CHANNEL_4));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_resume_complementary_channel(TIM_ADV, TIMER_CHANNEL_4));
 
             reset_pwm(TIM_ADV);
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, false));
@@ -942,43 +813,33 @@ namespace test::pwm {
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_LOCK_LEVEL_3;
-            config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            config.num_channels = 1;
+            config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            config.num_channels   = 1;
 
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
             TEST_ASSERT_EQUAL_UINT32(std::to_underlying(WP_LOCK_LEVEL_3),
-                                     (TIM_ADV->BDTR & TIM_BDTR_LOCK) >>
-                                         TIM_BDTR_LOCK_Pos);
+                                     (TIM_ADV->BDTR & TIM_BDTR_LOCK) >> TIM_BDTR_LOCK_Pos);
 
             // Once locked, reinit must refuse; regardless of what the new request asks for
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE,
-                              pwm_advanced_timer_init(TIM_ADV, &config));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, pwm_advanced_timer_init(TIM_ADV, &config));
 
             auto no_lock     = config;
             no_lock.wp_level = WP_OFF;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE,
-                              pwm_advanced_timer_init(TIM_ADV, &no_lock));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, pwm_advanced_timer_init(TIM_ADV, &no_lock));
 
             // pwm_timer_init shares the same lock check when called on an advanced timer
             pwm_gp_timer_config_t gp_config{};
             gp_config.pwm_mode       = PWM_MODE_1;
             gp_config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
-            gp_config.channels[0] =
-                make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
-            gp_config.num_channels = 1;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE,
-                              pwm_gp_timer_init(TIM_ADV, &gp_config));
+            gp_config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
+            gp_config.num_channels   = 1;
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, pwm_gp_timer_init(TIM_ADV, &gp_config));
 
             // Recover via a TIM1 local peripheral reset
             timer_reset(TIM1);
 
-            TEST_ASSERT_EQUAL_UINT32(
-                0, TIM_ADV->BDTR); // LOCK (and everything else) is clear again
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                pwm_advanced_timer_init(TIM_ADV, &no_lock)); // Usable again
+            TEST_ASSERT_EQUAL_UINT32(0, TIM_ADV->BDTR); // LOCK (and everything else) is clear again
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &no_lock)); // Usable again
 
             // Reset one final time
             reset_pwm(TIM_ADV);
@@ -1011,25 +872,19 @@ namespace test::pwm {
         void input_init_rejects_invalid_arguments() {
             lb::reset();
             const auto good = input_config();
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_init(nullptr, &good));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_init(lb::TESTED, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_init(nullptr, &good));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_init(lb::TESTED, nullptr));
 
             auto bad            = good;
             bad.timer_prescaler = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_init(lb::TESTED, &bad));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_init(lb::TESTED, &bad));
 
             bad            = good;
             bad.count_mode = TIMER_COUNTER_DIR_NONE;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_init(lb::TESTED, &bad));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_init(lb::TESTED, &bad));
 
-            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              pwm_input_init(TIM10, &good));
-            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              pwm_input_init(TIM11, &good));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, pwm_input_init(TIM10, &good));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, pwm_input_init(TIM11, &good));
         }
 
         void input_init_fails_on_a_locked_advanced_timer() {
@@ -1037,8 +892,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM1, true));
             TEST_ASSERT_EQUAL(HAL_OK, timer_reset(TIM1));
             TIM1->BDTR |= TIM_BDTR_LOCK;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE,
-                              pwm_input_init(TIM1, &cfg));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, pwm_input_init(TIM1, &cfg));
             TEST_ASSERT_EQUAL(HAL_OK, timer_reset(TIM1));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM1, false));
         }
@@ -1046,15 +900,10 @@ namespace test::pwm {
         void input_functions_reject_null_arguments() {
             pwm_input_data_t data;
             uint32_t         hz = 0;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_get_data(nullptr, &data));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_get_data(lb::TESTED, nullptr));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              pwm_input_get_timer_frequency(nullptr, &hz));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                pwm_input_get_timer_frequency(lb::TESTED, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_get_data(nullptr, &data));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_get_data(lb::TESTED, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_get_timer_frequency(nullptr, &hz));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_get_timer_frequency(lb::TESTED, nullptr));
             TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_start(nullptr));
             TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, pwm_input_stop(nullptr));
         }
@@ -1069,14 +918,12 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL_UINT32(cfg.timer_prescaler - 1, lb::TESTED->PSC);
 
             uint32_t hz = 0;
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_input_get_timer_frequency(lb::TESTED, &hz));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_input_get_timer_frequency(lb::TESTED, &hz));
             TEST_ASSERT_EQUAL_UINT32(clk / cfg.timer_prescaler, hz);
 
             cfg = input_config(); // 1us ticks (1MHz)
             TEST_ASSERT_EQUAL(HAL_OK, pwm_input_init(lb::TESTED, &cfg));
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              pwm_input_get_timer_frequency(lb::TESTED, &hz));
+            TEST_ASSERT_EQUAL(HAL_OK, pwm_input_get_timer_frequency(lb::TESTED, &hz));
             TEST_ASSERT_EQUAL_UINT32(1'000'000U, hz);
         }
 
@@ -1112,8 +959,7 @@ namespace test::pwm {
         }
 
         void input_measures_the_period_and_pulse_width_of_a_generated_pwm() {
-            for (const auto& [hz, duty] :
-                 std::array<std::pair<uint32_t, uint32_t>, 4>{{
+            for (const auto& [hz, duty] : std::array<std::pair<uint32_t, uint32_t>, 4>{{
                      {1'000, 25},
                      {1'000, 75},
                      {5'000, 50},
@@ -1130,8 +976,7 @@ namespace test::pwm {
                 delay_ms(round_div_u32(20 * 1000, hz));
 
                 pwm_input_data_t data;
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_input_get_data(lb::TESTED, &data));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_input_get_data(lb::TESTED, &data));
                 const uint32_t period = 1'000'000U / hz; // 1us ticks
 
                 TEST_ASSERT_UINT32_WITHIN(2U, period, data.period);
@@ -1168,10 +1013,8 @@ namespace test::pwm {
 
             const auto cfg = input_config();
             TEST_ASSERT_EQUAL(HAL_OK, pwm_input_init(lb::TESTED, &cfg));
-            TEST_ASSERT_EQUAL_UINT32(0U,
-                                     lb::TESTED->CCMR1 &
-                                         (TIM_CCMR1_IC1F | TIM_CCMR1_IC2F |
-                                          TIM_CCMR1_IC1PSC | TIM_CCMR1_IC2PSC));
+            TEST_ASSERT_EQUAL_UINT32(
+                0U, lb::TESTED->CCMR1 & (TIM_CCMR1_IC1F | TIM_CCMR1_IC2F | TIM_CCMR1_IC1PSC | TIM_CCMR1_IC2PSC));
         }
 
         void input_deinit_stops_the_timer_and_leaves_no_slave_mode() {
@@ -1182,8 +1025,7 @@ namespace test::pwm {
 
             TEST_ASSERT_EQUAL(HAL_OK, pwm_input_deinit(lb::TESTED));
             TEST_ASSERT_FALSE(lb::TESTED->CR1 & TIM_CR1_CEN);
-            TEST_ASSERT_EQUAL_UINT32(
-                0U, lb::TESTED->SMCR & (TIM_SMCR_SMS | TIM_SMCR_TS));
+            TEST_ASSERT_EQUAL_UINT32(0U, lb::TESTED->SMCR & (TIM_SMCR_SMS | TIM_SMCR_TS));
         }
 
         // PWM input: more coverage
@@ -1221,8 +1063,7 @@ namespace test::pwm {
         }
 
         void input_measures_extreme_duty_cycles_and_frequencies() {
-            for (const auto& [hz, duty] :
-                 std::array<std::pair<uint32_t, uint32_t>, 4>{{
+            for (const auto& [hz, duty] : std::array<std::pair<uint32_t, uint32_t>, 4>{{
                      {1'000, 1},
                      {1'000, 99},
                      {20'000, 50},
@@ -1239,8 +1080,7 @@ namespace test::pwm {
                 delay_ms(round_div_u32(20 * 1000, hz));
 
                 pwm_input_data_t data;
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_input_get_data(lb::TESTED, &data));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_input_get_data(lb::TESTED, &data));
                 const uint32_t period = 1'000'000U / hz; // 1us ticks
 
                 TEST_ASSERT_UINT32_WITHIN(2U, period, data.period);
@@ -1260,8 +1100,7 @@ namespace test::pwm {
             // Reads land at every phase of the cycle, including right on the capture edges
             for (uint32_t i = 0; i < 2'000; i++) {
                 pwm_input_data_t data;
-                TEST_ASSERT_EQUAL(HAL_OK,
-                                  pwm_input_get_data(lb::TESTED, &data));
+                TEST_ASSERT_EQUAL(HAL_OK, pwm_input_get_data(lb::TESTED, &data));
                 TEST_ASSERT_UINT32_WITHIN(2U, 50U, data.period);
                 TEST_ASSERT_UINT32_WITHIN(2U, 25U, data.pulse);
             }
