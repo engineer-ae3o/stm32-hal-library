@@ -1,7 +1,12 @@
 ---
 CompileFlags:
+  BuiltinHeaders: QueryDriver
   Add:
-    - "-Wno-main"
+    - -Wno-main
+    - -U__UINT32_TYPE__
+    - -D__UINT32_TYPE__=long unsigned int
+    - -U__INT32_TYPE__
+    - -D__INT32_TYPE__=long int
 
 ---
 If:

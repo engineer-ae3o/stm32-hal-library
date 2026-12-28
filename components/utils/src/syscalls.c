@@ -43,8 +43,7 @@ void system_init(void) {
 
     LOGI("System_Init", "--------- FPU, PLL and system clock setup complete ---------");
     LOGI("System_Init",
-         "System Clock: %luMHz, APB1 Bus Clock: %luMHz, APB2 Bus Clock: %luMHz "
-         "from the %s",
+         "System Clock: %luMHz, APB1 Bus Clock: %luMHz, APB2 Bus Clock: %luMHz from the %s",
          (get_system_core_clock() / 1'000'000U),
          (get_apb1_core_clock() / 1'000'000U),
          (get_apb2_core_clock() / 1'000'000U),
@@ -117,10 +116,7 @@ void NMI_Handler(void) {
             PANIC();
         }
 
-        LOGI(TAG,
-             "Clock Security System fault: HSE failure. Reconfiguring to use "
-             "the HSI as the PLL "
-             "clock source");
+        LOGI(TAG, "Clock Security System fault: HSE failure. Reconfiguring to use the HSI as the PLL clock source");
 
         // Reconfigure the main PLL back to whatever value it was on, but its HSI equivalent
         const system_clock_t system_clock = get_system_core_clock_type();
