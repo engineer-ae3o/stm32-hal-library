@@ -8,7 +8,7 @@
     "clangd.path": "clangd",
     "clangd.arguments": [
         "--background-index",
-        "--query-driver=arm-none-eabi-g*",
+        "--query-driver=arm-none-eabi-*",
         "--compile-commands-dir=${workspaceFolder}/build/tests-debug/"
     ],
     "[cpp]": {

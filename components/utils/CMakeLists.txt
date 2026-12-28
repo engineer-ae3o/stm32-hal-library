@@ -15,9 +15,8 @@ set(SRCS
 set(INC
     ../
     ../third-party/
-    ../third-party/CMSIS/Include/
-    ../third-party/CMSIS/Core/Include/
-    ../third-party/CMSIS/Device/ST/STM32F4xx/Include/
+    ../third-party/CMSIS/Core/
+    ../third-party/CMSIS/Device/
 )
 
 set(DEFINES STM32F411xE __ARM_ARCH_7M__=1 __ARM_ARCH_7EM__=1 RTT_USE_ASM=1)

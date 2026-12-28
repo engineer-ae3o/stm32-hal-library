@@ -56,6 +56,7 @@ Diagnostics:
       - readability-implicit-bool-conversion
       - readability-else-after-return
       - readability-use-concise-preprocessor-directives
+      - portability-no-assembler
       - cppcoreguidelines-avoid-const-or-ref-data-members
       - cppcoreguidelines-use-enum-class
       - bugprone-easily-swappable-parameters
