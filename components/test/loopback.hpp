@@ -57,8 +57,7 @@ namespace test::loopback {
 
     inline uint32_t afr(const board_pin_t& pin) {
         const uint32_t n = std::to_underlying(pin.pin);
-        return (n < 8U) ? ((pin.port->AFR[0] >> (n * 4U)) & 0xFU)
-                        : ((pin.port->AFR[1] >> ((n - 8U) * 4U)) & 0xFU);
+        return (n < 8U) ? ((pin.port->AFR[0] >> (n * 4U)) & 0xFU) : ((pin.port->AFR[1] >> ((n - 8U) * 4U)) & 0xFU);
     }
 
     // Turn the pin into a plain push pull output driving the given level. The next
@@ -84,13 +83,11 @@ namespace test::loopback {
 
     // Timer prescaler that gives the timer under test 1us ticks
     inline uint16_t ticks_1us() {
-        return static_cast<uint16_t>(timer_get_frequency_hz(TESTED) /
-                                     1'000'000U);
+        return static_cast<uint16_t>(timer_get_frequency_hz(TESTED) / 1'000'000U);
     }
 
     // Generate a given number of pulses on the given pin
-    inline void
-    pulses(const board_pin_t& pin, uint64_t count, uint32_t width_us) {
+    inline void pulses(const board_pin_t& pin, uint64_t count, uint32_t width_us) {
         for (uint32_t i = 0; i < count; i++) {
             gpio_set_level(pin.port, pin.pin, true);
             delay_us(width_us);
@@ -116,10 +113,8 @@ namespace test::loopback {
 
         for (uint32_t cycle = 0; cycle < cycles; cycle++) {
             for (uint32_t s = 0; s < 4; s++) {
-                gpio_set_level(
-                    OUTPUT_A.port, OUTPUT_A.pin, a_leads_b ? lead[s] : lag[s]);
-                gpio_set_level(
-                    OUTPUT_B.port, OUTPUT_B.pin, a_leads_b ? lag[s] : lead[s]);
+                gpio_set_level(OUTPUT_A.port, OUTPUT_A.pin, a_leads_b ? lead[s] : lag[s]);
+                gpio_set_level(OUTPUT_B.port, OUTPUT_B.pin, a_leads_b ? lag[s] : lead[s]);
                 delay_us(5);
             }
         }
@@ -157,14 +152,11 @@ namespace test::loopback {
 
         uint32_t max = 0;
         TEST_ASSERT_EQUAL(HAL_OK, output_compare_init(SOURCE, &cfg));
-        TEST_ASSERT_EQUAL(
-            HAL_OK,
-            output_compare_start(SOURCE,
-                                 2U * frequency_hz,
-                                 &max)); // The output toggles once per period
-        TEST_ASSERT_EQUAL(
-            HAL_OK,
-            output_compare_set_compare(SOURCE, TIMER_CHANNEL_1, max / 2U));
+        TEST_ASSERT_EQUAL(HAL_OK,
+                          output_compare_start(SOURCE,
+                                               2U * frequency_hz,
+                                               &max)); // The output toggles once per period
+        TEST_ASSERT_EQUAL(HAL_OK, output_compare_set_compare(SOURCE, TIMER_CHANNEL_1, max / 2U));
     }
 
     inline void generate_pwm(uint32_t hz, uint32_t duty_percent) {
@@ -182,10 +174,7 @@ namespace test::loopback {
         uint32_t max = 0;
         TEST_ASSERT_EQUAL(HAL_OK, pwm_gp_timer_init(SOURCE, &cfg));
         TEST_ASSERT_EQUAL(HAL_OK, pwm_start(SOURCE, hz, &max));
-        TEST_ASSERT_EQUAL(HAL_OK,
-                          pwm_set_duty_cycle(SOURCE,
-                                             TIMER_CHANNEL_1,
-                                             (max * duty_percent) / 100U));
+        TEST_ASSERT_EQUAL(HAL_OK, pwm_set_duty_cycle(SOURCE, TIMER_CHANNEL_1, (max * duty_percent) / 100U));
     }
 
 } // namespace test::loopback

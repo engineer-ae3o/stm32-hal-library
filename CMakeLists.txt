@@ -191,11 +191,10 @@ endif()
 
 if(CLANG_FORMAT)
 add_custom_target(format
-    COMMAND git ls-files -- '*.c' '*.h' '*.cpp' '*.hpp' '*.cc' '*.cxx' | xargs -r ${CLANG_FORMAT} -i
+    COMMAND git ls-files '*.c' '*.cpp' '*.h' '*.hpp' | xargs -r ${CLANG_FORMAT} -i
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Formatting version controlled files...."
 )
 else()
 message(WARNING "clang-format not found. Formatting will not be availabe for this target.")
 endif()
-

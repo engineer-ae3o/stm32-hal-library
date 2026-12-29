@@ -7,9 +7,12 @@
     "editor.formatOnSave": true,
     "clangd.path": "clangd",
     "clangd.arguments": [
+        "-j=4",
+        "--clang-tidy",
+        "--completion-style=detailed",
         "--background-index",
-        "--query-driver=arm-none-eabi-g*",
-        "--compile-commands-dir=${workspaceFolder}/build/tests-debug/"
+        "--query-driver=**/arm-none-eabi-*",
+        "--compile-commands-dir=${workspaceFolder}/build/tests-debug/",
     ],
     "[cpp]": {
         "editor.defaultFormatter": "xaver.clang-format",

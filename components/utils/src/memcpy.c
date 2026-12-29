@@ -19,12 +19,8 @@ static volatile memcpy_state_t* s_dma_done_flag = NULL;
 
 
 // Public API
-hal_err_t dma_memcpy(void*                    dest,
-                     const void*              src,
-                     uint16_t                 len,
-                     volatile memcpy_state_t* dma_done_flag) {
-    if (dest == NULL || src == NULL || len == 0 || dma_done_flag == NULL ||
-        dest == src) {
+hal_err_t dma_memcpy(void* dest, const void* src, uint16_t len, volatile memcpy_state_t* dma_done_flag) {
+    if (dest == NULL || src == NULL || len == 0 || dma_done_flag == NULL || dest == src) {
         return HAL_ERR_INVALID_ARG;
     }
 
@@ -70,8 +66,7 @@ hal_err_t dma_memcpy(void*                    dest,
     return dma_enable_stream(s_memcpy_dma_map.stream);
 }
 
-hal_err_t dma_memcpy_cb(
-    void* dest, const void* src, uint16_t len, dma_done_cb_t cb, void* arg) {
+hal_err_t dma_memcpy_cb(void* dest, const void* src, uint16_t len, dma_done_cb_t cb, void* arg) {
     if (dest == NULL || src == NULL || len == 0 || cb == NULL || dest == src) {
         return HAL_ERR_INVALID_ARG;
     }
@@ -118,8 +113,7 @@ hal_err_t dma_memcpy_cb(
     return dma_enable_stream(s_memcpy_dma_map.stream);
 }
 
-memcpy_state_t dma_memcpy_wait_for_flag(volatile memcpy_state_t* dma_done_flag,
-                                        uint32_t                 timeout) {
+memcpy_state_t dma_memcpy_wait_for_flag(const volatile memcpy_state_t* dma_done_flag, uint32_t timeout) {
     if (timeout == 0) {
         // Specialization on a timeout of 0
         if (*dma_done_flag != DMA_MEMCPY_NOT_DONE) {

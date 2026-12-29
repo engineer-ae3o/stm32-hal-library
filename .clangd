@@ -1,0 +1,86 @@
+---
+CompileFlags:
+  BuiltinHeaders: QueryDriver
+  Add:
+    - -Wno-main
+    - -U__UINT32_TYPE__
+    - -D__UINT32_TYPE__=long unsigned int
+    - -U__INT32_TYPE__
+    - -D__INT32_TYPE__=long int
+
+---
+If:
+  PathMatch: .*\.(c|h)$
+CompileFlags:
+  Add:
+    - "-xc"
+    - "-std=gnu23"
+  Compiler: arm-none-eabi-gcc
+
+---
+If:
+  PathMatch: .*\.(cpp|hpp|cc|cxx|hh)$
+CompileFlags:
+  Add:
+    - "-xc++"
+    - "-std=gnu++23"
+  Compiler: arm-none-eabi-g++
+
+Index:
+  Background: Build
+  StandardLibrary: Yes
+
+Hover:
+  ShowAKA: Yes
+
+Completion:
+  AllScopes: Yes
+
+InlayHints:
+  Enabled: Yes
+  DeducedTypes: Yes
+  ParameterNames: Yes
+  Designators: Yes
+  BlockEnd: No
+
+---
+Diagnostics:
+  UnusedIncludes: None
+  ClangTidy:
+    Add:
+      - bugprone-*
+      - modernize-*
+      - performance-*
+      - portability-*
+      - readability-*
+      - clang-analyzer-*
+      - cppcoreguidelines-*
+    Remove:
+      - modernize-use-trailing-return-type
+      - cppcoreguidelines-avoid-non-const-global-variables
+      - readability-implicit-bool-conversion
+      - readability-else-after-return
+      - readability-use-concise-preprocessor-directives
+      - portability-no-assembler
+      - cppcoreguidelines-avoid-const-or-ref-data-members
+      - cppcoreguidelines-use-enum-class
+      - bugprone-easily-swappable-parameters
+      - cppcoreguidelines-pro-type-vararg
+      - readability-identifier-length
+      - readability-named-parameter
+      - performance-no-int-to-ptr
+      - readability-redundant-parentheses
+      - cppcoreguidelines-macro-usage
+      - readability-braces-around-statements
+      - cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+      - readability-trailing-comma
+      - readability-uppercase-literal-suffix
+      - cppcoreguidelines-pro-bounds-pointer-arithmetic
+      - readability-magic-numbers
+      - cppcoreguidelines-pro-bounds-constant-array-index
+      - cppcoreguidelines-avoid-magic-numbers
+      - cppcoreguidelines-pro-type-reinterpret-cast
+    CheckOptions:
+      readability-function-cognitive-complexity.Threshold: "300"
+      cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: "true"
+      modernize-use-default-member-init.UseAssignment: "true"

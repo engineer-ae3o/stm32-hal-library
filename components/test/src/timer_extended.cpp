@@ -46,8 +46,7 @@ namespace test::timer_ext {
         }
 
         // Channel 1 on IN_A, 1us ticks, no filter, no callback
-        inline input_capture_config_t
-        ic_config(ic_edge_t edge = IC_EDGE_RISING) {
+        inline input_capture_config_t ic_config(ic_edge_t edge = IC_EDGE_RISING) {
             input_capture_config_t cfg{};
             cfg.clk_div         = TIM_CLK_DIV_1;
             cfg.count_mode      = TIMER_COUNTER_DIR_UP;
@@ -73,14 +72,11 @@ namespace test::timer_ext {
         inline uint32_t next_capture() {
             const uint64_t t0 = ms_since_boot();
             while (!(MEAS->SR & TIM_SR_CC1IF)) {
-                TEST_ASSERT_TRUE_MESSAGE(
-                    (ms_since_boot() - t0) < 50,
-                    "No capture within 50ms. Is the loopback wire connected?");
+                TEST_ASSERT_TRUE_MESSAGE((ms_since_boot() - t0) < 50,
+                                         "No capture within 50ms. Is the loopback wire connected?");
             }
             uint32_t value = 0;
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
+            TEST_ASSERT_EQUAL(HAL_OK, input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
             return value;
         }
 
@@ -92,16 +88,13 @@ namespace test::timer_ext {
         void ic_init_rejects_invalid_arguments() {
             lb::reset();
             const auto good = ic_config();
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_init(nullptr, &good));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_init(MEAS, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_init(nullptr, &good));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_init(MEAS, nullptr));
 
             const auto invalid = [&](auto mutate) {
                 auto cfg = good;
                 mutate(cfg);
-                TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                                  input_capture_init(MEAS, &cfg));
+                TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_init(MEAS, &cfg));
             };
             invalid([](input_capture_config_t& cfg) {
                 cfg.num_channels = 0;
@@ -123,8 +116,7 @@ namespace test::timer_ext {
             auto lite                = good;
             lite.channels[0].channel = TIMER_CHANNEL_3;
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM9, true));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_init(TIM9, &lite));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_init(TIM9, &lite));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM9, false));
         }
 
@@ -133,8 +125,7 @@ namespace test::timer_ext {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM1, true));
             TEST_ASSERT_EQUAL(HAL_OK, timer_reset(TIM1));
             TIM1->BDTR |= TIM_BDTR_LOCK;
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE,
-                              input_capture_init(TIM1, &cfg));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, input_capture_init(TIM1, &cfg));
             TEST_ASSERT_EQUAL(HAL_OK, timer_reset(TIM1));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM1, false));
         }
@@ -149,20 +140,16 @@ namespace test::timer_ext {
             TEST_ASSERT_EQUAL_UINT32(cfg.timer_prescaler - 1, MEAS->PSC);
 
             uint32_t hz = 0;
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              input_capture_get_timer_frequency(MEAS, &hz));
+            TEST_ASSERT_EQUAL(HAL_OK, input_capture_get_timer_frequency(MEAS, &hz));
             TEST_ASSERT_EQUAL_UINT32(clk / cfg.timer_prescaler, hz);
 
             cfg = ic_config(); // 1us ticks
             TEST_ASSERT_EQUAL(HAL_OK, input_capture_init(MEAS, &cfg));
-            TEST_ASSERT_EQUAL(HAL_OK,
-                              input_capture_get_timer_frequency(MEAS, &hz));
+            TEST_ASSERT_EQUAL(HAL_OK, input_capture_get_timer_frequency(MEAS, &hz));
             TEST_ASSERT_EQUAL_UINT32(1'000'000U, hz);
 
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_get_timer_frequency(nullptr, &hz));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_get_timer_frequency(MEAS, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_get_timer_frequency(nullptr, &hz));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_get_timer_frequency(MEAS, nullptr));
         }
 
         void ic_init_configures_the_gpio_pin() {
@@ -180,8 +167,7 @@ namespace test::timer_ext {
             lb::reset();
             const auto cfg = ic_config();
             TEST_ASSERT_EQUAL(HAL_OK, input_capture_init(MEAS, &cfg));
-            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
-                              input_capture_start(nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_start(nullptr));
             TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_stop(nullptr));
 
             TEST_ASSERT_FALSE(MEAS->CR1 & TIM_CR1_CEN);
@@ -220,13 +206,9 @@ namespace test::timer_ext {
 
                 // The pin is read right after the capture, long before the next edge
                 next_capture();
-                TEST_ASSERT_EQUAL(
-                    edge == IC_EDGE_RISING,
-                    gpio_get_level(lb::INPUT_A.port, lb::INPUT_A.pin));
+                TEST_ASSERT_EQUAL(edge == IC_EDGE_RISING, gpio_get_level(lb::INPUT_A.port, lb::INPUT_A.pin));
                 next_capture();
-                TEST_ASSERT_EQUAL(
-                    edge == IC_EDGE_RISING,
-                    gpio_get_level(lb::INPUT_A.port, lb::INPUT_A.pin));
+                TEST_ASSERT_EQUAL(edge == IC_EDGE_RISING, gpio_get_level(lb::INPUT_A.port, lb::INPUT_A.pin));
             }
         }
 
@@ -243,8 +225,7 @@ namespace test::timer_ext {
 
             // One gap is the 250us high time, the other the 750us low time
             TEST_ASSERT_UINT32_WITHIN(2U, 1'000U, gap_1 + gap_2);
-            TEST_ASSERT_UINT32_WITHIN(
-                2U, 500U, std::max(gap_1, gap_2) - std::min(gap_1, gap_2));
+            TEST_ASSERT_UINT32_WITHIN(2U, 500U, std::max(gap_1, gap_2) - std::min(gap_1, gap_2));
         }
 
         void ic_digital_filter_rejects_glitches() {
@@ -267,8 +248,7 @@ namespace test::timer_ext {
         }
 
         void ic_input_prescaler_divides_the_event_rate() {
-            for (const auto& [prescaler, divisor] :
-                 std::array<std::pair<ic_prescaler_t, uint32_t>, 3>{{
+            for (const auto& [prescaler, divisor] : std::array<std::pair<ic_prescaler_t, uint32_t>, 3>{{
                      {IC_PRESCALER_DIV_2, 2},
                      {IC_PRESCALER_DIV_4, 4},
                      {IC_PRESCALER_DIV_8, 8},
@@ -295,31 +275,17 @@ namespace test::timer_ext {
             delay_ms(5);
 
             uint32_t value = 0;
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_TIM_OVER_CAPTURE,
-                input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_TIM_OVER_CAPTURE, input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
+            TEST_ASSERT_EQUAL(HAL_OK, input_capture_get_sample(MEAS, TIMER_CHANNEL_1, &value));
         }
 
         void ic_get_sample_rejects_invalid_arguments() {
             uint32_t value = 0;
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                input_capture_get_sample(nullptr, TIMER_CHANNEL_1, &value));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                input_capture_get_sample(MEAS, TIMER_CHANNEL_1, nullptr));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                input_capture_get_sample(MEAS, TIMER_CHANNEL_NC, &value));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_NOT_SUPPORTED,
-                input_capture_get_sample(TIM10, TIMER_CHANNEL_2, &value));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_NOT_SUPPORTED,
-                input_capture_get_sample(TIM9, TIMER_CHANNEL_3, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_get_sample(nullptr, TIMER_CHANNEL_1, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_get_sample(MEAS, TIMER_CHANNEL_1, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, input_capture_get_sample(MEAS, TIMER_CHANNEL_NC, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, input_capture_get_sample(TIM10, TIMER_CHANNEL_2, &value));
+            TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED, input_capture_get_sample(TIM9, TIMER_CHANNEL_3, &value));
         }
 
         void ic_deinit_stops_the_events() {
@@ -345,15 +311,9 @@ namespace test::timer_ext {
             lb::reset();
 
             uint32_t none = 0, small = 0, large = 0;
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 0, &none));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 100, &small));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 1'000, &large));
+            TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 0, &none));
+            TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 100, &small));
+            TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 1'000, &large));
 
             TEST_ASSERT_EQUAL_UINT32(0U, none);
             TEST_ASSERT_TRUE(small > 0U);
@@ -361,18 +321,11 @@ namespace test::timer_ext {
 
             uint32_t code = 0;
             TEST_ASSERT_EQUAL(HAL_ERR_NOT_SUPPORTED,
-                              timer_filter_ns_to_ic_code(
-                                  MEAS, TIM_CLK_DIV_1, 1'000'000'000U, &code));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                timer_filter_ns_to_ic_code(nullptr, TIM_CLK_DIV_1, 100, &code));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 100, nullptr));
-            TEST_ASSERT_EQUAL(
-                HAL_ERR_INVALID_ARG,
-                timer_filter_ns_to_ic_code(
-                    MEAS, static_cast<tim_clk_div_t>(3), 100, &code));
+                              timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 1'000'000'000U, &code));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, timer_filter_ns_to_ic_code(nullptr, TIM_CLK_DIV_1, 100, &code));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 100, nullptr));
+            TEST_ASSERT_EQUAL(HAL_ERR_INVALID_ARG,
+                              timer_filter_ns_to_ic_code(MEAS, static_cast<tim_clk_div_t>(3), 100, &code));
         }
 
         // Output compare, toggle mode (the PWM modes are covered by the PWM tests)
@@ -395,15 +348,11 @@ namespace test::timer_ext {
             uint32_t max = 0;
             TEST_ASSERT_EQUAL(HAL_OK, output_compare_init(SRC, &cfg));
             TEST_ASSERT_EQUAL(HAL_OK, output_compare_start(SRC, 1'000, &max));
-            TEST_ASSERT_EQUAL(
-                HAL_OK,
-                output_compare_set_compare(SRC, TIMER_CHANNEL_1, max / 2U));
+            TEST_ASSERT_EQUAL(HAL_OK, output_compare_set_compare(SRC, TIMER_CHANNEL_1, max / 2U));
 
             delay_ms(100);
-            TEST_ASSERT_UINT32_WITHIN(
-                3U,
-                100U,
-                events); // One compare match per period, 1000 periods per second
+            TEST_ASSERT_UINT32_WITHIN(3U, 100U,
+                                      events); // One compare match per period, 1000 periods per second
         }
 
         void oc_pause_and_resume_channel_gate_the_output() {
@@ -411,23 +360,18 @@ namespace test::timer_ext {
 
             constexpr uint32_t frequency_hz = 2'000;
             constexpr uint32_t duration_us  = 3'000;
-            constexpr uint32_t edges = (frequency_hz * duration_us) / 1'000'000;
+            constexpr uint32_t edges        = (frequency_hz * duration_us) / 1'000'000;
             lb::generate_clock(frequency_hz);
 
             // 6 edges in 3ms
-            TEST_ASSERT_TRUE(lb::count_edges(lb::OUTPUT_A, duration_us) >=
-                             edges);
+            TEST_ASSERT_TRUE(lb::count_edges(lb::OUTPUT_A, duration_us) >= edges);
 
-            TEST_ASSERT_EQUAL(
-                HAL_OK, output_compare_pause_channel(SRC, TIMER_CHANNEL_1));
+            TEST_ASSERT_EQUAL(HAL_OK, output_compare_pause_channel(SRC, TIMER_CHANNEL_1));
             delay_us(1); // Let the pin settle to its disabled level
-            TEST_ASSERT_EQUAL_UINT32(
-                0U, lb::count_edges(lb::OUTPUT_A, duration_us));
+            TEST_ASSERT_EQUAL_UINT32(0U, lb::count_edges(lb::OUTPUT_A, duration_us));
 
-            TEST_ASSERT_EQUAL(
-                HAL_OK, output_compare_resume_channel(SRC, TIMER_CHANNEL_1));
-            TEST_ASSERT_TRUE(lb::count_edges(lb::OUTPUT_A, duration_us) >=
-                             edges);
+            TEST_ASSERT_EQUAL(HAL_OK, output_compare_resume_channel(SRC, TIMER_CHANNEL_1));
+            TEST_ASSERT_TRUE(lb::count_edges(lb::OUTPUT_A, duration_us) >= edges);
 
             lb::reset();
         }
@@ -437,8 +381,8 @@ namespace test::timer_ext {
             lb::reset();
             std::array<uint32_t, 4> counts{};
             auto                    cfg = ic_config();
-            cfg.callback    = {.cb = channel_cb, .arg = counts.data()};
-            cfg.channels[1] = {
+            cfg.callback                = {.cb = channel_cb, .arg = counts.data()};
+            cfg.channels[1]             = {
                 .edge      = IC_EDGE_RISING,
                 .pull      = TIMER_PULL_NONE,
                 .prescaler = IC_PRESCALER_DIV_1,
@@ -461,8 +405,7 @@ namespace test::timer_ext {
         }
 
         void ic_edge_selection_sets_the_events_per_pulse() {
-            for (const auto& [edge, expected] :
-                 std::array<std::pair<ic_edge_t, uint32_t>, 3>{{
+            for (const auto& [edge, expected] : std::array<std::pair<ic_edge_t, uint32_t>, 3>{{
                      {IC_EDGE_RISING, 10},
                      {IC_EDGE_FALLING, 10},
                      {IC_EDGE_RISING_FALLING, 20},
@@ -505,10 +448,7 @@ namespace test::timer_ext {
                  }}) {
                 lb::reset();
                 lb::generate_clock(c.hz);
-                TEST_ASSERT_UINT32_WITHIN(
-                    2U,
-                    c.expected_edges,
-                    lb::count_edges(lb::OUTPUT_A, c.window_us));
+                TEST_ASSERT_UINT32_WITHIN(2U, c.expected_edges, lb::count_edges(lb::OUTPUT_A, c.window_us));
             }
         }
 
