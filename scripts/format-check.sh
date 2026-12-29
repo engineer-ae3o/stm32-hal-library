@@ -1,5 +1,5 @@
 #!/bin/bash
 set -euo pipefail
 
-FILES=$(git ls-files '*.c' '*.cpp' '*.h' '*.hpp' ':(exclude)components/third-party')
+FILES=$(git ls-files '*.c' '*.cpp' '*.h' '*.hpp')
 [ -z "$FILES" ] || echo "$FILES" | xargs clang-format --style=file --dry-run --Werror
