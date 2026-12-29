@@ -57,6 +57,10 @@ Diagnostics:
       - cppcoreguidelines-*
     Remove:
       - modernize-use-trailing-return-type
+      - cppcoreguidelines-pro-type-cstyle-cast
+      - cppcoreguidelines-pro-bounds-array-to-pointer-decay
+      - cppcoreguidelines-pro-type-union-access
+      - cppcoreguidelines-avoid-do-while
       - cppcoreguidelines-avoid-non-const-global-variables
       - readability-implicit-bool-conversion
       - readability-else-after-return

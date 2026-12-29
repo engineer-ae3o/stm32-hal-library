@@ -310,7 +310,9 @@ namespace test::timer_ext {
         void filter_code_grows_with_the_requested_time() {
             lb::reset();
 
-            uint32_t none = 0, small = 0, large = 0;
+            uint32_t none  = 0;
+            uint32_t small = 0;
+            uint32_t large = 0;
             TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 0, &none));
             TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 100, &small));
             TEST_ASSERT_EQUAL(HAL_OK, timer_filter_ns_to_ic_code(MEAS, TIM_CLK_DIV_1, 1'000, &large));

@@ -120,7 +120,7 @@ namespace demo {
             const uint32_t n = c.steps_per_ramp;
             switch (c.waveform) {
                 case wave_form_t::TRIANGLE:
-                    return (phase < n) ? phase : (2U * n - phase);
+                    return (phase < n) ? phase : ((2U * n) - phase);
                 case wave_form_t::RAMP_UP:
                     return phase;
                 case wave_form_t::RAMP_DOWN:
@@ -136,13 +136,13 @@ namespace demo {
         uint32_t duty_counts(const swwep_config_t& c, uint32_t max_duty, uint32_t step, size_t index) {
             const int64_t cycle = cycle_steps(c);
             const int64_t offset =
-                ((static_cast<int64_t>(index) * lag_for(c)) % cycle + cycle) % cycle; // Normalized to [0, cycle)
+                (((static_cast<int64_t>(index) * lag_for(c)) % cycle) + cycle) % cycle; // Normalized to [0, cycle)
             const uint32_t phase = static_cast<uint32_t>((static_cast<int64_t>(step) + cycle - offset) % cycle);
 
             const uint64_t n    = c.steps_per_ramp;
             const uint64_t span = c.max_permille - c.min_permille;
             // Duty in permille * n units, so the whole thing stays in integers
-            const uint64_t scaled = static_cast<uint64_t>(c.min_permille) * n + span * shape(c, phase);
+            const uint64_t scaled = (static_cast<uint64_t>(c.min_permille) * n) + (span * shape(c, phase));
             return static_cast<uint32_t>((static_cast<uint64_t>(max_duty) * scaled) / (1000ULL * n));
         }
 
@@ -167,7 +167,7 @@ namespace demo {
             // Center aligned has two per period, edge aligned has one.
             const bool     center = (static_cast<uint32_t>(c.count_mode) & TIM_CR1_CMS) != 0;
             const uint64_t update_us =
-                ((c.repetition_cnt + 1ULL) * 1'000'000ULL + (center ? 2ULL : 1ULL) * c.frequency_hz - 1) /
+                (((c.repetition_cnt + 1ULL) * 1'000'000ULL) + ((center ? 2ULL : 1ULL) * c.frequency_hz) - 1) /
                 ((center ? 2ULL : 1ULL) * c.frequency_hz);
             if (static_cast<uint64_t>(c.step_ms) * 1000ULL <= update_us) {
                 LOGE(TAG,
@@ -205,7 +205,7 @@ namespace demo {
             TRY(validate(c));
 
             // Translate into the driver's config
-            pwm_advanced_timer_config_t drv{};
+            pwm_advanced_timer_config_t drv;
             drv.pwm_mode                   = c.pwm_mode;
             drv.repetition_cnt             = c.repetition_cnt;
             drv.pwm_count_mode             = c.count_mode;

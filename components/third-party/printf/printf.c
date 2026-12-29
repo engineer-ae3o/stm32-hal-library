@@ -311,7 +311,7 @@ typedef uint64_t printf_fp_uint_t;
 #define FP_TYPE_BASE_EXPONENT 1023
 #define FP_TYPE_MAX DBL_MAX
 #define FP_TYPE_MAX_10_EXP DBL_MAX_10_EXP
-#define FP_TYPE_MAX_SUBNORMAL_EXPONENT_OF_10 -308
+#define FP_TYPE_MAX_SUBNORMAL_EXPONENT_OF_10 (-308)
 #define FP_TYPE_MAX_SUBNORMAL_POWER_OF_10 1e-308
 #define PRINTF_MAX_PRECOMPUTED_POWER_OF_10 NUM_DECIMAL_DIGITS_IN_FP_INTEGRAL_COMPONENT_T - 1
 
@@ -666,9 +666,8 @@ static const floating_point_t powers_of_10[PRINTF_MAX_PRECOMPUTED_POWER_OF_10 + 
                                                                                       1e07,
                                                                                       1e08,
                                                                                       1e09,
-                                                                                      1e10
+                                                                                      1e10,
 #if PRINTF_MAX_PRECOMPUTED_POWER_OF_10 > 10
-                                                                                      ,
                                                                                       1e11,
                                                                                       1e12,
                                                                                       1e13,

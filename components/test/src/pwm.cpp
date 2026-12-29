@@ -182,7 +182,7 @@ namespace test::pwm {
 
         // TESTS
         void timer_init_rejects_invalid_arguments() {
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
@@ -201,7 +201,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_LITE2, true));
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_LITE1, true));
 
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             for (size_t i = 0; i < MAX_TIM2_CHANNELS; i++) {
@@ -225,7 +225,7 @@ namespace test::pwm {
         void timer_init_rejects_non_upcounting_mode_on_the_lite_timers() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_LITE1, true));
 
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode     = PWM_MODE_1;
             config.channels[0]  = make_channel(TIMER_CHANNEL_1, BOARD_TIM10_CH1_PB8);
             config.num_channels = 1;
@@ -249,7 +249,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
             reset_pwm(TIM_GP16);
 
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.channels[0]    = make_channel(static_cast<timer_channel_t>(0xFF), BOARD_TIM3_CH1_PA6);
@@ -265,7 +265,7 @@ namespace test::pwm {
         void timer_init_programs_each_main_channels_registers() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
 
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode       = PWM_MODE_2;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
 
@@ -298,7 +298,7 @@ namespace test::pwm {
         void timer_init_configures_the_gpio_pin() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_GP16, true));
 
-            pwm_gp_timer_config_t config{};
+            pwm_gp_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM3_CH1_PA6);
@@ -315,7 +315,7 @@ namespace test::pwm {
         }
 
         void advanced_init_rejects_invalid_arg_and_non_advanced_timers() {
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF; // Never anything else yet. See note above the test suite
@@ -342,7 +342,7 @@ namespace test::pwm {
         void advanced_timer_init_programs_main_and_complementary_channels() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode                   = PWM_MODE_1;
             config.pwm_count_mode             = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level                   = WP_OFF;
@@ -390,7 +390,7 @@ namespace test::pwm {
         void advanced_timer_init_programs_ossr_ossi_repetition_and_clk_div() {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_CENTER_ALIGNED_MODE_1;
             config.wp_level       = WP_OFF;
@@ -434,11 +434,11 @@ namespace test::pwm {
             for (const auto& range : RANGES) {
                 reset_pwm(TIM_ADV);
 
-                constexpr uint64_t DENOM = 1'000'000'000ULL; // clk_div == TIM_CLK_DIV_1
-                const uint32_t     dead_time_ns =
-                    (uint32_t)ceil_div_u64((uint64_t)range.target_ticks * DENOM, timer_freq_hz);
+                constexpr uint64_t DENOM        = 1'000'000'000ULL; // clk_div == TIM_CLK_DIV_1
+                const uint32_t     dead_time_ns = static_cast<uint32_t>(
+                    ceil_div_u64(static_cast<uint64_t>(range.target_ticks) * DENOM, timer_freq_hz));
 
-                pwm_advanced_timer_config_t config{};
+                pwm_advanced_timer_config_t config;
                 config.pwm_mode       = PWM_MODE_1;
                 config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
                 config.wp_level       = WP_OFF;
@@ -449,9 +449,10 @@ namespace test::pwm {
 
                 TEST_ASSERT_EQUAL(HAL_OK, pwm_advanced_timer_init(TIM_ADV, &config));
 
-                const uint8_t  dtg            = (TIM_ADV->BDTR & TIM_BDTR_DTG) >> TIM_BDTR_DTG_Pos;
-                const uint32_t expected_ticks = (uint32_t)ceil_div_u64((uint64_t)dead_time_ns * timer_freq_hz, DENOM);
-                const uint32_t decoded_ticks  = decode_dtg_ticks(dtg);
+                const uint8_t  dtg = (TIM_ADV->BDTR & TIM_BDTR_DTG) >> TIM_BDTR_DTG_Pos;
+                const uint32_t expected_ticks =
+                    static_cast<uint32_t>(ceil_div_u64(static_cast<uint64_t>(dead_time_ns) * timer_freq_hz, DENOM));
+                const uint32_t decoded_ticks = decode_dtg_ticks(dtg);
 
                 // Encoding rounds UP to the nearest representable value for its range's step size
                 TEST_ASSERT_TRUE(decoded_ticks >= expected_ticks);
@@ -466,7 +467,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
             reset_pwm(TIM_ADV);
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
@@ -488,9 +489,9 @@ namespace test::pwm {
 
             // One tick past range 4's ceiling of 1008
             constexpr uint64_t DENOM        = 1'000'000'000ULL;
-            const uint32_t     dead_time_ns = (uint32_t)ceil_div_u64(1009ULL * DENOM, timer_freq_hz);
+            const uint32_t     dead_time_ns = static_cast<uint32_t>(ceil_div_u64(1009ULL * DENOM, timer_freq_hz));
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
@@ -509,7 +510,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
             reset_pwm(TIM_ADV);
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
@@ -550,7 +551,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_OK, timx_clk_enable(TIM_ADV, true));
             reset_pwm(TIM_ADV);
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_OFF;
@@ -809,7 +810,7 @@ namespace test::pwm {
             // Reset TIM1 since the LOCK bits have been written to it in previous tests
             timer_reset(TIM_ADV);
 
-            pwm_advanced_timer_config_t config{};
+            pwm_advanced_timer_config_t config;
             config.pwm_mode       = PWM_MODE_1;
             config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             config.wp_level       = WP_LOCK_LEVEL_3;
@@ -828,7 +829,7 @@ namespace test::pwm {
             TEST_ASSERT_EQUAL(HAL_ERR_INVALID_STATE, pwm_advanced_timer_init(TIM_ADV, &no_lock));
 
             // pwm_timer_init shares the same lock check when called on an advanced timer
-            pwm_gp_timer_config_t gp_config{};
+            pwm_gp_timer_config_t gp_config;
             gp_config.pwm_mode       = PWM_MODE_1;
             gp_config.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             gp_config.channels[0]    = make_channel(TIMER_CHANNEL_1, BOARD_TIM1_CH1_PA8);
@@ -1004,7 +1005,7 @@ namespace test::pwm {
 
             // PWM output leaves output compare mode bits in CCMR1 that overlay the input capture
             // filter and prescaler fields. They must not survive into the input configuration
-            pwm_gp_timer_config_t out{};
+            pwm_gp_timer_config_t out;
             out.pwm_mode       = PWM_MODE_1;
             out.pwm_count_mode = OUTPUT_COMPARE_EDGE_LEFT_ALIGNED;
             out.channels[0]    = make_channel(TIMER_CHANNEL_1, lb::INPUT_A);

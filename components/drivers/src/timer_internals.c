@@ -19,24 +19,24 @@ typedef struct {
 static timer_ctx_t s_timer_cb_ctx[] = {
     // TIM1
     // NOTE: None of TIM1's callbacks are stored in this table. Refer below
-    [0] = {.callback = {}, .irq_type = TIM1_CC_IRQn},
+    {.callback = {}, .irq_type = TIM1_CC_IRQn},
     // TIM2
-    [1] = {.callback = {}, .irq_type = TIM2_IRQn},
+    {.callback = {}, .irq_type = TIM2_IRQn},
     // TIM3
-    [2] = {.callback = {}, .irq_type = TIM3_IRQn},
+    {.callback = {}, .irq_type = TIM3_IRQn},
     // TIM4
-    [3] = {.callback = {}, .irq_type = TIM4_IRQn},
+    {.callback = {}, .irq_type = TIM4_IRQn},
     // TIM5
-    [4] = {.callback = {}, .irq_type = TIM5_IRQn},
+    {.callback = {}, .irq_type = TIM5_IRQn},
     // TIM9
     // NOTE: Only TIM9's callbacks are stored here
-    [5] = {.callback = {}, .irq_type = TIM1_BRK_TIM9_IRQn},
+    {.callback = {}, .irq_type = TIM1_BRK_TIM9_IRQn},
     // TIM10
     // NOTE: Only TIM10's callbacks are stored here
-    [6] = {.callback = {}, .irq_type = TIM1_UP_TIM10_IRQn},
+    {.callback = {}, .irq_type = TIM1_UP_TIM10_IRQn},
     // TIM11
     // NOTE: Only TIM11's callbacks are stored here
-    [7] = {.callback = {}, .irq_type = TIM1_TRG_COM_TIM11_IRQn},
+    {.callback = {}, .irq_type = TIM1_TRG_COM_TIM11_IRQn},
 };
 
 // Since the interrupt vectors are shared, we have to find

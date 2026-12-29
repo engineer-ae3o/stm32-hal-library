@@ -20,7 +20,8 @@ namespace profile {
             constexpr uint32_t LOG_FREQ_HZ = 40;
             constexpr uint32_t SAMPLE_SIZE = 1'000;
 
-            uint32_t shortest_time_cycles = UINT32_MAX, longest_time_cycles = 0;
+            uint32_t shortest_time_cycles = UINT32_MAX;
+            uint32_t longest_time_cycles  = 0;
 
             std::array<uint32_t, SAMPLE_SIZE> log_time_samples{};
             for (uint32_t i = 0; auto& sample : log_time_samples) {
@@ -135,8 +136,11 @@ namespace profile {
             std::array<uint32_t, SAMPLE_SIZE> alloc_samples{};
             std::array<uint32_t, SAMPLE_SIZE> free_samples{};
 
-            uint32_t alloc_min = UINT32_MAX, alloc_max = 0;
-            uint32_t free_min = UINT32_MAX, free_max = 0;
+            uint32_t alloc_min = UINT32_MAX;
+            uint32_t alloc_max = 0;
+
+            uint32_t free_min = UINT32_MAX;
+            uint32_t free_max = 0;
 
             for (uint32_t i = 0; i < SAMPLE_SIZE; i++) {
                 // Free a pseudo random slot (not the one we're about to fill). This keeps

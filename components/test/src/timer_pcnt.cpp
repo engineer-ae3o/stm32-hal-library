@@ -72,7 +72,7 @@ namespace test::timer_pcnt {
         }
 
         inline qdec_config_t qdec(encoder_mode_t mode = ENCODER_MODE_3) {
-            qdec_config_t cfg{};
+            qdec_config_t cfg;
             cfg.mode             = mode;
             cfg.pull             = TIMER_USE_PULLDOWN;
             cfg.clk_div          = TIM_CLK_DIV_1;

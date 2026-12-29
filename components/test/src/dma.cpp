@@ -132,7 +132,7 @@ namespace test::dma {
         }};
 
         // Helpers
-        inline hal_err_t configure_scratch_m2m(const uint32_t* src, uint32_t* dst, uint16_t count, bool enable) {
+        inline hal_err_t configure_scratch_m2m(const uint32_t* src, const uint32_t* dst, uint16_t count, bool enable) {
             const dma_stream_config_t config = {
                 .deconfigure   = false,
                 .enable_stream = enable,
@@ -395,7 +395,9 @@ namespace test::dma {
             TEST_ASSERT_TRUE(stream->CR & DMA_SxCR_HTIE);
             TEST_ASSERT_FALSE(stream->CR & DMA_SxCR_DMEIE);
 
-            uint32_t per_addr = 0, mem0 = 0, mem1 = 0;
+            uint32_t per_addr = 0;
+            uint32_t mem0     = 0;
+            uint32_t mem1     = 0;
             dma_set_addresses(stream, &per_addr, &mem0, &mem1);
             TEST_ASSERT_EQUAL_UINT32(reinterpret_cast<uint32_t>(&per_addr), stream->PAR);
             TEST_ASSERT_EQUAL_UINT32(reinterpret_cast<uint32_t>(&mem0), stream->M0AR);
@@ -418,7 +420,8 @@ namespace test::dma {
         }
 
         void deconfigure_clears_addresses_length_and_irq() {
-            uint32_t src = 0, dst = 0;
+            uint32_t src = 0;
+            uint32_t dst = 0;
 
             TEST_ASSERT_EQUAL(HAL_OK, configure_scratch_m2m(&src, &dst, sizeof(src), false));
             TEST_ASSERT_EQUAL_UINT32(&src, SCRATCH_STREAM->PAR);

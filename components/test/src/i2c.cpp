@@ -1,4 +1,3 @@
-#include "drivers/gpio.h"
 #include "stm32f411xe.h"
 #include "Unity/unity.h"
 

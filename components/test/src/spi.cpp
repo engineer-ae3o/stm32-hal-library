@@ -27,7 +27,6 @@ namespace test::spi {
         GPIO_TypeDef* const  TEST_PORT     = GPIOB;
         constexpr gpio_pin_t TEST_MISO_PIN = GPIO_PIN_14;
         constexpr gpio_pin_t TEST_MOSI_PIN = GPIO_PIN_15;
-        constexpr gpio_pin_t TEST_SCLK_PIN = GPIO_PIN_10;
 
         const spi_master_config_t DEFAULT_CONFIG = {
             .cpol      = false,
@@ -47,13 +46,6 @@ namespace test::spi {
         inline void        tx_done_callback(void*, hal_err_t err) {
             s_tx_err  = err;
             s_tx_done = true;
-        }
-
-        volatile bool      s_rx_done = false;
-        volatile hal_err_t s_rx_err  = HAL_OK;
-        inline void        rx_done_callback(void*, hal_err_t err) {
-            s_rx_err  = err;
-            s_rx_done = true;
         }
 
         inline bool wait_for(volatile bool& flag) {
