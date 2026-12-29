@@ -18,6 +18,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Trust project directory
+        if: ${{ !cancelled() }}
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Build all presets
         if: ${{ !cancelled() }}
         run: bash scripts/build.sh
