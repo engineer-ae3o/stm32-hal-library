@@ -9,7 +9,7 @@ jobs:
     runs-on: codeberg-small
 
     container:
-      image: elishaakemu/f4-hal-library:v1
+      image: elishaakemu/f411-hal:v1
 
     steps:
       - uses: actions/checkout@v4
